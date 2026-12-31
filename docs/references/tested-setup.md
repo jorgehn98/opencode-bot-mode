@@ -25,7 +25,8 @@ Fecha: 30 de diciembre de 2026. Las demás configuraciones no están comprobadas
 - **Recorridos automáticos:** en un entorno aislado y limpio, con un modelo falso y el `engram` real sobre una base vacía. Ventanas de 1300 y 900 de ancho, el panel en su mínimo y su máximo, tema claro y oscuro.
 - **A mano:** bots con modelos reales de DeepSeek, en chats, encargos, tarjetas y automatizaciones.
 - **Desde el paquete:** instalado, usado y desinstalado siguiendo el README, con un plugin de npm y otro de Git activados solo en un bot.
-- **Sin probar:** bots con una suscripción de Claude, macOS y Windows.
+- **Con una suscripción de Claude:** el bot General, en un chat.
+- **Sin probar:** macOS y Windows.
 
 ## Otras configuraciones
 

@@ -92,7 +92,7 @@ Las medidas de sitio están todas en `gui/native.ts`. Las de filas, tarjetas y t
 - `glob`, `grep`, `edit` y `patch` con una carpeta de trabajo elegida, en OpenCode real.
 - Dos ventanas abiertas a la vez cambiando la misma sesión.
 - Una tarjeta en la que el usuario ha escrito y el bot le hace una pregunta: tiene que estar en «Te necesitan».
-- Un bot con la suscripción real de Claude: las pruebas usan un `claude` falso.
+- Un bot con la suscripción real de Claude: las pruebas usan un `claude` falso. Probado a mano en la 2.7.0.
 - Los selectores de archivos y carpetas del sistema.
 
 ## Lo que cambió en la 2.7.0
