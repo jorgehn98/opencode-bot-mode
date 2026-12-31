@@ -101,10 +101,11 @@ Las dos carpetas siguen `XDG_CONFIG_HOME` y `XDG_DATA_HOME` en todos los sistema
 - **Ajustes.** Una página de plugin lleva siempre su título y no cambia el menú de la izquierda. Con la ventana a 1648 o más, donde todo tiene sitio fijo, un bot o un grupo pinta encima su propio menú y su nombre; con menos van dentro de la página. El bot en el que se está lo recuerda el plugin, y volver a llamar a `Layout.OpenSettings` sube la página arriba. **Probado.**
 - **Cabecera de Ajustes.** Con descripción, su degradado cae sobre la primera tarjeta: la descripción y el buscador de «Bots» los pinta el plugin. **Probado.**
 - **Componentes propios.** Las pestañas de extensiones y el plegable no son `ui.tabs` ni `ui.collapsible`: uno dibuja un carril y el otro no enseña flecha cerrado. **Probado.**
+- **Iconos de los bots.** OpenCode guarda en memoria las imágenes de los plugins ya descodificadas, y por encima de 16 MB suelta las que más llevan sin usarse: con iconos de 1024 puntos bastan tres. El plugin los pide a 96 (`gui/bots/client.ts`), menos los SVG, que OpenCode no reduce, y su estado va en `bots.changed.Version()`, para que lo ya pintado se repita cuando llega una o hay que volver a pedirla. **Probado.**
 - **Radar de «trabajando».** No está en la API de plugins: son dos SVG animados superpuestos, porque un icono admite 16 animaciones y el radar tiene 24. **Probado.**
 - **Búsqueda de Bots.** Diálogo propio que compara títulos y nombres de bot con lo que la ventana ya tiene, y pide las archivadas al abrirse. La API de OpenCode no busca dentro de los mensajes. **Leído.**
 - **Estados.** `Sessions` solo sabe que una sesión falló si ha cargado su conversación, y no sabe cuál está sin ver: las listas siguen los avisos de OpenCode. **Leído.**
-- **Formularios.** Uno que desaparece con el cursor dentro pierde lo que se teclea: al releer un bot, lo escrito sin guardar gana, y al cambiar de página se guarda antes. **Probado.**
+- **Formularios.** Uno que desaparece con el cursor dentro pierde lo que se teclea: al releer un bot, lo escrito sin guardar gana, y al cambiar de página se guarda antes. OpenCode conserva el texto de un campo al recargar el plugin, así que uno que aún no se ha rellenado no se guarda. **Probado.**
 
 En reposo el plugin solo reacciona a los avisos de OpenCode. Además, una vez por hora, cada copia mira si quedó alguna tarjeta por arrancar y, con el repaso encendido, si toca alguno. Con 20 bots activos el servicio pasó de unos 150 a unos 600 MB, sin contar los conectores. **Probado** en una versión anterior.
 
@@ -144,6 +145,7 @@ Lo que se sabe y se deja así, casi siempre porque OpenCode no da otra opción a
 - En Automatizaciones, los botones de arriba son algo más grandes que en Normal y el código de un script sale en un recuadro: son los componentes que OpenCode da a un plugin. Los textos largos salen enteros, sin «Leer más». No se enseñan la caducidad ni los argumentos de un script, ni está «Arreglar en una sesión». Una que empieza por su horario con la pantalla abierta no sale «En ejecución» hasta que algo recarga la lista.
 - Con menos de 1024 de ancho se ve debajo el pie de OpenCode, cuyo «Automatizaciones» lleva a las de los bots; en una ventana estrecha asoma arriba su selector de proyectos.
 - La página «Bots» sale al final del menú de Ajustes. Ajustes pone el teclado en su buscador: con el menú propio encima, lo que se teclee sin pulsar antes un campo va a él.
+- En Ajustes, salir de «Bots» a otra página y volver al instante deja abiertas las secciones de extensiones que lo estaban: OpenCode tarda un momento en avisar del cambio. **Probado.**
 - Ctrl+Mayús+F abre en Bots el buscador de OpenCode.
 - «Fijar» de los tres puntos del chat usa las fijadas de OpenCode, que un plugin no puede leer: no salen en las de Bots. Exportar tampoco está en el botón derecho.
 - El panel de modelos no tiene favoritos, y el modelo de un bot entra en los recientes de OpenCode.

@@ -28,7 +28,7 @@ Lo que hace el plugin. Si algo no está aquí, no se construye.
 
 ## Skills, conectores y plugins
 
-- Además de las que se le asignan, un bot tiene siempre las skills de su carpeta de trabajo, o de su propia carpeta si no tiene otra: las de `.opencode/skills`, `.opencode/skill`, `.agents/skills` y `.claude/skills` de esa carpeta misma, ni de las de arriba ni de las de abajo. No se asignan ni se apagan, se ven en los ajustes del bot, y una con el nombre de una asignada la sustituye.
+- Además de las que se le asignan, un bot tiene siempre las skills de su carpeta de trabajo, o de su propia carpeta si no tiene otra: las de `.opencode/skills`, `.opencode/skill`, `.agents/skills` y `.claude/skills` de esa carpeta misma, ni de las de arriba ni de las de abajo. No se asignan ni se apagan, se ven en los ajustes del bot, y una con el nombre de otra de la biblioteca la sustituye y sale solo ahí.
 - Un bot recibe siempre, desde el primer mensaje, el `AGENTS.md` de su carpeta de trabajo, o de la suya si no tiene otra; sin él, el `CLAUDE.md`. Solo el de esa carpeta: ni los de arriba ni el global del usuario. No tiene interruptor.
 - Lo que se asigna sale solo de `~/.config/opencode-bots`: las skills de `skills/`, los plugins de `plugins/` y, en `opencode.json`, los MCP con sus claves y los plugins de npm o Git. Lo del OpenCode del usuario no llega a un bot (salvo que su carpeta de trabajo sea la que lo tiene), y lo de los bots no llega a Normal.
 - En los ajustes se dice **quién usa cada uno** con un interruptor: todos, un grupo o un bot, y un bot puede apagar uno compartido. Los tres van igual, también los plugins que son un archivo suelto.
@@ -37,9 +37,9 @@ Lo que hace el plugin. Si algo no está aquí, no se construye.
 
 ## Ajustes
 
-- Todo está en Ajustes, página «Bots», como los proyectos de OpenCode, en este orden: la lista de bots con su buscador, los grupos, lo de todos los bots y sus extensiones. Cada bot y cada grupo tiene su página, y la de un grupo enseña sus bots. «Ajustes del bot», en su menú, la abre. En una ventana ancha se ve como la de un proyecto: el menú de Ajustes cambia por «Volver a bots», General y Extensiones, con el nombre del bot como título.
+- Todo está en Ajustes, página «Bots», como los proyectos de OpenCode, en este orden: la lista de bots con su buscador, los grupos, lo de todos los bots y sus extensiones. Cada bot y cada grupo tiene su página, y la de un grupo enseña sus bots en General. «Ajustes del bot», en su menú, la abre. En una ventana ancha se ve como la de un proyecto: el menú de Ajustes cambia por «Volver a bots», General y Extensiones, con el nombre del bot o del grupo como título.
 - Cada cosa se guarda al cambiarla; los textos, al salir del campo.
-- Las extensiones van en activadas, compartidas con todos o con su grupo, y disponibles.
+- Las extensiones van en secciones con su número, siempre plegadas al llegar: en un bot, las suyas, las de su carpeta de trabajo si tiene, las compartidas con todos, las compartidas con su grupo si está en uno, y las disponibles; en un grupo, las suyas, las compartidas con todos y las disponibles; en las de todos, las activadas y las disponibles. Una vacía sale igual y lo dice al abrirla; las disponibles dicen dónde se añaden más, haya o no.
 - La carpeta de trabajo es una fila con la ruta que usa el bot, y la ruta es el botón. Elegir la suya es no tener otra.
 - El icono de un bot es una imagen, con los formatos que admite OpenCode para un proyecto, o su inicial con color.
 - El modelo se elige en un panel junto a su fila, como el del cuadro de escribir: buscador, recientes, los demás por proveedor y el razonamiento abajo. Sin elegir, la fila enseña el que se usaría. Si falla, pasa lo mismo que en una sesión normal.

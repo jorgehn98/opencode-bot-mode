@@ -8,6 +8,7 @@ import type { Extensions } from "./extensions"
 import { shortPath } from "./folder"
 import { muted, tall, title as heading } from "./layout"
 import type { createModelPanel } from "./model"
+import type { Tabs } from "./tabs"
 import { createText, type Text } from "./text"
 
 /** Those of OpenCode's "Edit project". */
@@ -22,13 +23,12 @@ export function createBotPage(
   bots: Bots,
   extensions: Extensions,
   models: ReturnType<typeof createModelPanel>,
-  top: () => void,
+  tabs: Tabs,
 ) {
   const I18n = ctx.GetService("I18n")
   const Workspace = ctx.GetService("Workspace")
   const changed = ctx.CreateSignal()
   let id = ""
-  let tab: "general" | "extensions" = "general"
   let settings: Methods["get"]["output"] | undefined
   /** OpenCode's default model, what a bot without its own runs on. */
   let usual: ModelChoice | undefined
@@ -36,21 +36,14 @@ export function createBotPage(
   let error = ""
   let attempt = 0
 
-  async function update(bot: string, changes: BotChanges) {
-    const answer = await bots.call("update", { ...changes, id: bot })
-    if (!answer.ok) bots.explain(answer.error)
-    return answer.ok
-  }
-  const texts = Object.fromEntries(TEXTS.map((field) => [field, createText(ctx, (bot, text) => update(bot, { [field]: text }))])) as Record<
+  const update = (bot: string, changes: BotChanges) => bots.run("update", { ...changes, id: bot })
+  /** One of a bot that is gone is not sent, but stays typed. */
+  const saveText = async (bot: string, changes: BotChanges) => !bots.list()?.every((other) => other.id !== bot) && update(bot, changes)
+  const texts = Object.fromEntries(TEXTS.map((field) => [field, createText(ctx, (bot, text) => saveText(bot, { [field]: text }))])) as Record<
     Field,
     Text
   >
   const commit = () => TEXTS.forEach((field) => task.spawn(texts[field].commit))
-  /** A bot is entered on its General, as a project. */
-  const enter = (bot: string) => {
-    tab = "general"
-    task.spawn(load, bot)
-  }
 
   async function load(bot: string) {
     if (bot !== id) settings = undefined
@@ -174,20 +167,6 @@ export function createBotPage(
     ])
   }
 
-  const TABS: Array<["general" | "extensions", string, IconName]> = [
-    ["general", "settings.general.section.general", "folder"],
-    ["extensions", "settings.tab.extensions", "extensions"],
-  ]
-
-  function select(next: "general" | "extensions") {
-    commit()
-    tab = next
-    changed.Fire()
-    top()
-  }
-
-  const tabs = () => TABS.map(([id, words, icon]) => ({ label: I18n.T(words), icon, on: tab === id, press: () => select(id) }))
-
   const title = (bot: BotSummary) => [
     tile(bot, bots.project(bot.directory), 32),
     heading(bot.name, { truncate: true, grow: 1 }),
@@ -197,7 +176,7 @@ export function createBotPage(
     if (bot.broken) return muted(I18n.T("error.broken"))
     if (error && bot.id === id) return ui.text(error, { size: 13, lineHeight: 18, color: "status-danger", role: "alert" })
     if (!settings || bot.id !== id) return ui.col({ w: "full", py: 24, center: true }, [ui.loader({ size: 16 })])
-    return tab === "general" ? general(view, bot, settings) : extensions.render(view, { kind: "bot", id: bot.id, group: settings.group })
+    return tabs.current() === "general" ? general(view, bot, settings) : extensions.render(view, { kind: "bot", id: bot.id, group: settings.group })
   }
 
   /** With the tabs inside the page, where OpenCode's menu cannot be covered. */
@@ -205,18 +184,10 @@ export function createBotPage(
     const usable = !bot.broken && !!settings && bot.id === id
     return [
       ui.row({ w: "full", gap: 12, align: "center" }, title(bot)),
-      usable
-        ? ui.tabs({
-            key: "tabs",
-            variant: "underline",
-            value: tab,
-            items: TABS.map(([id, words]) => ({ id, label: I18n.T(words) })),
-            onChange: view.Handler((event) => select(event.value === "extensions" ? "extensions" : "general")),
-          })
-        : null,
+      usable ? tabs.bar(view) : null,
       body(view, bot),
     ]
   }
 
-  return { changed, editors: TEXTS.map((field) => texts[field].editor), enter, load, commit, render, tabs, title, body }
+  return { changed, editors: TEXTS.map((field) => texts[field].editor), load, commit, render, title, body }
 }

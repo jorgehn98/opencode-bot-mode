@@ -10,12 +10,11 @@ import { detailPane } from "./detail"
 import { createAutomationDialog } from "./dialog"
 import { byBot, listColumn } from "./list"
 import { quieter, rule } from "./parts"
-import { overPrompt, type Layout } from "../native"
+import { confirmDelete, type Layout } from "../native"
 
 export function createAutomations(ctx: WindowContext, bots: Bots, fields: Fields, section: Section, place: Layout, mode: Mode): Page {
   const I18n = ctx.GetService("I18n")
   const Server = ctx.GetService("Server")
-  const Dialog = ctx.GetService("Dialog")
   const Drafts = ctx.GetService("Layout")
   const Toast = ctx.GetService("Toast")
   const System = ctx.GetService("System")
@@ -95,14 +94,7 @@ export function createAutomations(ctx: WindowContext, bots: Bots, fields: Fields
   }
 
   async function remove(item: Automation) {
-    const sure = await overPrompt(() => Dialog.ConfirmAsync({
-      title: I18n.T("automations.delete.title"),
-      body: I18n.T("automations.delete.confirm", { name: item.name }),
-      confirmLabel: I18n.T("common.delete"),
-      cancelLabel: I18n.T("common.cancel"),
-      destructive: true,
-    }))
-    if (!sure) return
+    if (!(await confirmDelete(ctx, I18n.T("automations.delete.title"), I18n.T("automations.delete.confirm", { name: item.name })))) return
     const reason = await api.remove(item.id)
     if (reason) Toast.Error(I18n.T("error.action"), reason)
     reload()

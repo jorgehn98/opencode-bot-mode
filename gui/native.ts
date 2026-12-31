@@ -55,6 +55,20 @@ export async function overPrompt<T>(open: () => Promise<T>) {
   return answer
 }
 
+/** Asks before something is deleted. */
+export function confirmDelete(ctx: WindowContext, title: string, body: string) {
+  const I18n = ctx.GetService("I18n")
+  return overPrompt(() =>
+    ctx.GetService("Dialog").ConfirmAsync({
+      title,
+      body,
+      confirmLabel: I18n.T("common.delete"),
+      cancelLabel: I18n.T("common.cancel"),
+      destructive: true,
+    }),
+  )
+}
+
 export function layout(ctx: WindowContext) {
   const Dialog = ctx.GetService("Dialog")
   const Theme = ctx.GetService("Theme")
