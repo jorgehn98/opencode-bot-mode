@@ -37,7 +37,9 @@ export function createBotPage(
   let attempt = 0
 
   const update = (bot: string, changes: BotChanges) => bots.run("update", { ...changes, id: bot })
-  const texts = Object.fromEntries(TEXTS.map((field) => [field, createText(ctx, (bot, text) => update(bot, { [field]: text }))])) as Record<
+  /** A deleted bot has nothing left to save. */
+  const saveText = async (bot: string, changes: BotChanges) => bots.list()?.every((other) => other.id !== bot) || update(bot, changes)
+  const texts = Object.fromEntries(TEXTS.map((field) => [field, createText(ctx, (bot, text) => saveText(bot, { [field]: text }))])) as Record<
     Field,
     Text
   >

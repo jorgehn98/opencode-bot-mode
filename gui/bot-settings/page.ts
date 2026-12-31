@@ -47,8 +47,11 @@ export function addSettingsPage(
   let shown = false
 
   const rules = createText(ctx, (_, text) => bots.run("common", { rules: text }))
-  const groupName = createText(ctx, (id, name) => bots.run("group", { id, name }))
-  const groupRules = createText(ctx, (id, text) => bots.run("group", { id, rules: text }))
+  /** A deleted group has nothing left to save. */
+  const saveGroup = async (input: { id: string; name?: string; rules?: string }) =>
+    !bots.groups().some((group) => group.id === input.id) || bots.run("group", input)
+  const groupName = createText(ctx, (id, name) => saveGroup({ id, name }))
+  const groupRules = createText(ctx, (id, text) => saveGroup({ id, rules: text }))
   const commitGroup = () => [groupName, groupRules].forEach((text) => task.spawn(text.commit))
 
   function fill() {

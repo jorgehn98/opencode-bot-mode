@@ -629,6 +629,8 @@ export async function run({ model }: { model: ReturnType<typeof startModel> }) {
   await until("the skill off the group again", () => !groupFile().tools?.skills?.length)
   check(true, "and is the group's again once it is no longer everyone's")
   await tap("General", "tab")
+  await write("Nombre", "x".repeat(61))
+  await element("Escribe un nombre de 60 caracteres como máximo.")
   await tap("Eliminar…", "button")
   await element("Eliminar", "button")
   await d.shot("uso-06c-group-delete")
@@ -636,6 +638,8 @@ export async function run({ model }: { model: ReturnType<typeof startModel> }) {
   await until("the group deleted", () => !existsSync("/h/.config/opencode-bots/groups/empresa"))
   await element("Para todos los bots")
   check(true, "a group is renamed, given a skill and deleted")
+  await Bun.sleep(1000)
+  check(!(await d.find("Este bot ya no existe.")), "and a name it did not take is not saved again once deleted")
   await tap("Marketing", "button")
   await d.call("window.resize", { width: 1300, height: 850 })
 
