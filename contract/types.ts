@@ -60,6 +60,8 @@ export interface Library {
   skills: string[]
   connectors: string[]
   plugins: string[]
+  /** The names of the skills each bot has from the folder it works in, which nobody assigns. */
+  folder: Record<string, string[]>
   common: Tools
   groups: Record<string, Tools>
   bots: Record<string, Tools>

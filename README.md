@@ -14,7 +14,7 @@ This is a community plugin. It is not made or endorsed by the OpenCode team.
 
 - **Bots.** Each one has a name, a description, an identity (`SOUL.md`), a model, a working folder and an icon. A bot called General comes with the plugin and knows how to set up the others: you can ask it for a new bot, a skill or an MCP server in plain words.
 - **Groups.** Optional. The bots of a group share rules, extensions and their memory in Engram.
-- **Separate extensions.** Bots only use the skills, plugins and MCP servers you add for them, and you choose whether each one is for every bot, a group or a single bot. Yours stay in Normal mode.
+- **Separate extensions.** Bots only use the skills, plugins and MCP servers you add for them, and you choose whether each one is for every bot, a group or a single bot. Yours stay in Normal mode. The one exception is a bot's working folder: its skills come with it.
 - **Errands.** A bot can ask another for something and get the answer back in the same chat.
 - **Kanban.** Cards for work you want to follow. A card can have a date, wait for another card or pass from one bot to another. When a bot cannot go on without you, its card moves to "Needs you" and continues once you comment.
 - **Automations.** OpenCode's own, for a bot: a prompt or a script, once or on a schedule.
@@ -84,6 +84,8 @@ For example, in `opencode.json`:
 ```json
 { "plugins": ["a-plugin-from-npm", "git+https://github.com/someone/a-plugin.git"] }
 ```
+
+A bot also has the skills of its working folder (`.opencode/skills`, `.agents/skills`, `.claude/skills`) and reads its `AGENTS.md`, always on.
 
 Then choose who gets each one in Settings > Bots: under **Extensions** of a bot, of a group or of all bots. To share something with your own OpenCode without keeping two copies, link to it from there.
 

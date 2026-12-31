@@ -9,7 +9,7 @@ const { createLibrary } = await import(module_)
 test("asked for before the bots are listed, it is read once they are", async () => {
   let root = ""
   let listed: () => void
-  const tools = { common: {}, groups: {}, bots: {}, skills: [], connectors: [], plugins: [], without: {} }
+  const tools = { common: {}, groups: {}, bots: {}, skills: [], connectors: [], plugins: [], without: {}, folder: {} }
   const library = createLibrary(
     { CreateSignal: () => ({ Fire: () => {} }), GetService: () => ({ EncodeUri: encodeURIComponent, OnEvent: () => ({ Connect: () => {} }) }) } as any,
     {

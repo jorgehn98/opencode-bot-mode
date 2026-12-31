@@ -37,8 +37,11 @@ export function prepareOwn(root: string) {
 
 const linked = (root: string) => existsSync(pluginsLink(root)) && realPath(pluginsLink(root)) === realPath(pluginsFolder(root))
 
-/** Calls `changed` once after what bots can be given changes. */
-export function watchOwn(root: string, changed: () => void) {
+/** A folder or file to watch; with names, only what happens to those in it counts. */
+export type Watched = [path: string, names?: string[]]
+
+/** Calls `changed` once after anything in `list` changes. The list is read again then, and on `follow`. */
+export function watchFolders(list: () => Watched[], changed: () => void) {
   let soon: ReturnType<typeof setTimeout> | undefined
   const later = () => {
     clearTimeout(soon)
@@ -47,10 +50,10 @@ export function watchOwn(root: string, changed: () => void) {
       changed()
     }, 50)
   }
-  const watched = (folder: string) => {
+  const watched = ([path, names]: Watched) => {
     try {
-      const watcher = watch(folder, (_, file) => {
-        if (folder !== root || !file || CONFIG.includes(String(file))) later()
+      const watcher = watch(path, (_, file) => {
+        if (!names || !file || names.includes(String(file))) later()
       })
       watcher.on("error", () => {})
       return [watcher]
@@ -59,16 +62,31 @@ export function watchOwn(root: string, changed: () => void) {
     }
   }
   let watchers: ReturnType<typeof watched> = []
-  // Each skill's folder too, for its words, also when it is a link. Which there are changes.
-  const follow = () => {
+  let stopped = false
+  const close = () => {
     for (const watcher of watchers) watcher.close()
-    watchers = [root, join(root, "skills"), pluginsFolder(root), ...ownSkills(root)].flatMap(watched)
+  }
+  const follow = () => {
+    close()
+    if (!stopped) watchers = list().flatMap(watched)
   }
   follow()
-  return () => {
+  const stop = () => {
+    stopped = true
     clearTimeout(soon)
-    for (const watcher of watchers) watcher.close()
+    close()
   }
+  return { follow, stop }
+}
+
+/** Calls `changed` once after what bots can be given changes. */
+export function watchOwn(root: string, changed: () => void) {
+  // Each skill's folder too, for its words, also when it is a link. Which there are changes.
+  const list = (): Watched[] => [
+    [root, CONFIG],
+    ...[join(root, "skills"), pluginsFolder(root), ...ownSkills(root)].map((folder): Watched => [folder]),
+  ]
+  return watchFolders(list, changed).stop
 }
 
 /** A configuration file, or nothing if it is not there or is not JSON with comments. */

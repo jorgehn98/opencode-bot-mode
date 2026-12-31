@@ -41,7 +41,9 @@ Only `name` is required; leave out what keeps its default.
 - `group`: a group's folder name. `tools` gives, `without` takes out what comes from its group or from all;
   a skill is named by its folder's full path, a connector by its name, a plugin by its folder or package. `group.json` and
   `common.json` take `tools` too.
-- `workdir`: the folder where the bot starts working; absent, its own.
+- `workdir`: the folder where the bot starts working; absent, its own. The bot always has the skills in that folder's
+  `.opencode/skills`, `.agents/skills` and `.claude/skills`: they are not listed in `tools` and cannot be taken out.
+  It also always receives that folder's `AGENTS.md` (or `CLAUDE.md`), and only that one.
 - Engram needs no setting: a bot that receives the `engram` connector remembers under its group's project, or
   its own.
 - Names cannot be repeated. A file with no name or that is not JSON leaves that bot shown as broken; a wrong

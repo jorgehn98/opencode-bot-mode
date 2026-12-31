@@ -4,8 +4,9 @@ import { basename } from "node:path"
 import { chosen, kept } from "../../gui/library/effective"
 import type { Holders, ToolKind, Tools } from "../../contract/types"
 import { patchCommon, readCommon } from "../bots/common"
-import { listBots, patchBot, readBot } from "../bots/store"
+import { botDirectory, listBots, patchBot, readBot } from "../bots/store"
 import { listGroups, patchGroup, readGroup } from "../groups/store"
+import { folderSkills } from "./folder"
 import { ownConnectors, ownPlugins, ownSkills } from "./own"
 
 /** The connector of this name is the memory. */
@@ -51,6 +52,9 @@ export function toolsOf(root: string, bot: { file?: { group?: string; tools?: To
   }
 }
 
+/** The folder whose own skills a bot has: the one it works in, or else its own. */
+export const workFolder = (root: string, id: string, file: { workdir?: string }) => file.workdir ?? botDirectory(root, id)
+
 /** Without empty lists; nothing at all when none is left. */
 function tidy(tools: Tools) {
   const next = lists(tools)
@@ -77,6 +81,7 @@ export function assignments(root: string) {
   const bots = botFiles(root)
   return {
     skills: ownSkills(root),
+    folder: Object.fromEntries(bots.map(({ id, file }) => [id, folderSkills(workFolder(root, id, file)).map((skill) => skill.id).sort()])),
     connectors: ownConnectors(root),
     plugins: ownPlugins(root),
     common: lists(readCommon(root).tools),

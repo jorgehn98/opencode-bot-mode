@@ -1,7 +1,7 @@
 #:schema ../node_modules/@opencode/plugin/gui-experimental/plugin.schema.json
 id = "bot-mode"
 name = "Bots"
-version = "0.1.0"
+version = "0.2.0"
 contract = "1.22"
 entry = "init.ts"
 description = "Persistent bots, each with its own identity and chat"

@@ -28,7 +28,9 @@ Lo que hace el plugin. Si algo no está aquí, no se construye.
 
 ## Skills, conectores y plugins
 
-- Salen solo de `~/.config/opencode-bots`: las skills de `skills/`, los plugins de `plugins/` y, en `opencode.json`, los MCP con sus claves y los plugins de npm o Git. Lo del OpenCode del usuario no llega a un bot, y lo de los bots no llega a Normal.
+- Además de las que se le asignan, un bot tiene siempre las skills de su carpeta de trabajo, o de su propia carpeta si no tiene otra: las de `.opencode/skills`, `.opencode/skill`, `.agents/skills` y `.claude/skills` de esa carpeta misma, ni de las de arriba ni de las de abajo. No se asignan ni se apagan, se ven en los ajustes del bot, y una con el nombre de una asignada la sustituye.
+- Un bot recibe siempre, desde el primer mensaje, el `AGENTS.md` de su carpeta de trabajo, o de la suya si no tiene otra; sin él, el `CLAUDE.md`. Solo el de esa carpeta: ni los de arriba ni el global del usuario. No tiene interruptor.
+- Lo que se asigna sale solo de `~/.config/opencode-bots`: las skills de `skills/`, los plugins de `plugins/` y, en `opencode.json`, los MCP con sus claves y los plugins de npm o Git. Lo del OpenCode del usuario no llega a un bot (salvo que su carpeta de trabajo sea la que lo tiene), y lo de los bots no llega a Normal.
 - En los ajustes se dice **quién usa cada uno** con un interruptor: todos, un grupo o un bot, y un bot puede apagar uno compartido. Los tres van igual, también los plugins que son un archivo suelto.
 - Cada cosa sale una sola vez, en el nivel más alto que la tiene (todos, grupo, bot), y lo asignado más abajo se conserva para cuando deje de venir de arriba.
 - El inicio de sesión de un conector se hace en OpenCode. Dos cuentas del mismo servicio son dos conectores con nombres distintos.

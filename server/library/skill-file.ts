@@ -1,6 +1,6 @@
 // A skill of a bot as OpenCode reads a `SKILL.md`. OpenCode's own reading is switched off in bot folders,
 // since it would also load the user's skills, which would replace those of the same name of a plugin.
-import { basename, join } from "node:path"
+import { basename, dirname } from "node:path"
 import { read } from "../storage/files"
 
 /** An unquoted value with a colon, or text after a tag: other agents take them, and OpenCode does too. */
@@ -21,14 +21,15 @@ function flag(value: unknown) {
   if (["false", "no", "off", "0"].includes(word)) return false
 }
 
-export function readSkill(folder: string) {
-  const path = join(folder, "SKILL.md")
+/** `path` is its `SKILL.md`, or a `.md` file that is a skill by itself. */
+export function readSkill(path: string) {
   const text = read(path)?.replaceAll("\r\n", "\n")
-  if (text === undefined) return
+  // An empty file is no skill, as in OpenCode; a header with nothing under it is one.
+  if (!text) return
   const [, head = "", content = text] = /^---\n([\s\S]*?)\n---\n?([\s\S]*)$/.exec(text) ?? []
   const data = header(head)
   if (!data) return
-  const id = basename(folder)
+  const id = basename(path) === "SKILL.md" ? basename(dirname(path)) : basename(path, ".md")
   const offered = flag(data.metadata?.["opencode/autoinvoke"]) ?? (flag(data["disable-model-invocation"]) ? false : undefined)
   return {
     id,

@@ -6,7 +6,7 @@ interface Request {
 }
 
 export function instructions(bot: {
-  /** The rules of every bot and of its group. */
+  /** The rules of every bot, of its group and of its working folder. */
   rules: string[]
   name?: string
   description?: string

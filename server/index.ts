@@ -18,9 +18,10 @@ import { isBusy, millis } from "./sessions/time"
 import { cardOf } from "../gui/kanban/column"
 import { CARD, kanban } from "./kanban/cards"
 import { groupDirectory, listGroups, readGroup, readRules, removeGroup, saveGroup } from "./groups/store"
-import { pluginLoading, prepareOwn, watchOwn } from "./library/own"
+import { folderRules, folderSkills, folderWatches } from "./library/folder"
+import { pluginLoading, prepareOwn, watchFolders, watchOwn } from "./library/own"
 import { readSkill } from "./library/skill-file"
-import { assign, assignments, ENGRAM, toolsOf } from "./library/tools"
+import { assign, assignments, ENGRAM, toolsOf, workFolder } from "./library/tools"
 import { settingsState } from "./configure/settings"
 import { syncBotConfig } from "./isolation/config"
 import { adjustCall, declareProject } from "./memory/engram"
@@ -47,6 +48,8 @@ export default Plugin.define({
 
     const here = botAt(root, ctx.location.directory)
     const find = finder(ctx)
+    /** The skills of the folder this bot works in, followed while its folder is loaded. */
+    let working: ReturnType<typeof watchFolders> | undefined
     const delegation = errands(ctx, root)
     const board = kanban(ctx, root, {
       db,
@@ -64,7 +67,11 @@ export default Plugin.define({
         addIdentity(
           event,
           instructions({
-            rules: [readRules(commonDirectory(root)), group ? readRules(group.directory) : ""],
+            rules: [
+              readRules(commonDirectory(root)),
+              group ? readRules(group.directory) : "",
+              bot.file ? folderRules(workFolder(root, here, bot.file)) : "",
+            ],
             name: bot.file?.name,
             description: bot.file?.description,
             soul: bot.identity,
@@ -85,16 +92,34 @@ export default Plugin.define({
       })
       // The bot's skills. OpenCode's loading of those on disk is switched off in its folder.
       await ctx.skill.transform((skills) => {
-        const own = toolsOf(root, readBot(root, here)).skills
-        // The manual the last one: a skill of the same name must not replace it.
-        for (const { path } of here === GENERAL ? [...own, MANUAL] : own) {
-          const skill = readSkill(path)
+        const bot = readBot(root, here)
+        const read = (path: string) => readSkill(join(path, "SKILL.md"))
+        // Of two with a name the later one stays: the working folder's over an assigned one, the manual over both.
+        for (const skill of [
+          ...toolsOf(root, bot).skills.map(({ path }) => read(path)),
+          ...(bot.file ? folderSkills(workFolder(root, here, bot.file)) : []),
+          ...(here === GENERAL ? [read(MANUAL.path)] : []),
+        ])
           if (skill) skills.add(skill as Parameters<typeof skills.add>[0])
-        }
       })
+      working = watchFolders(
+        () => {
+          const { file } = readBot(root, here)
+          return file ? folderWatches(workFolder(root, here, file)) : []
+        },
+        () =>
+          void ctx.skill
+            .reload()
+            .then(() => registration.events.emit("changed", {}))
+            .catch((error) => console.error(`${PLUGIN_ID}: could not follow the skills of the working folder`, error)),
+      )
       // What the bot is assigned can change from another folder: its configuration is rewritten, and then this.
       void (async () => {
-        for await (const _ of ctx.event.subscribe({ types: ["config.updated"] })) await ctx.skill.reload()
+        for await (const _ of ctx.event.subscribe({ types: ["config.updated"] })) {
+          // The working folder may be another now.
+          working?.follow()
+          await ctx.skill.reload()
+        }
       })().catch((error) => console.error(`${PLUGIN_ID}: no longer following the bot's skills`, error))
       await ctx.tool.hook("execute.before", (event) => {
         const bot = readBot(root, here)
@@ -433,6 +458,7 @@ export default Plugin.define({
     return () => {
       looks.forEach(clearTimeout)
       unwatch()
+      working?.stop()
       database?.close()
     }
   },

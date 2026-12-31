@@ -9,7 +9,7 @@ const skill = (text: string) => {
   const folder = join(root(), "notes")
   mkdirSync(folder, { recursive: true })
   writeFileSync(join(folder, "SKILL.md"), text)
-  return readSkill(folder)
+  return readSkill(join(folder, "SKILL.md"))
 }
 
 test("a skill is read with its header, also one with a colon left unquoted", () => {
@@ -30,5 +30,5 @@ test("a skill is read with its header, also one with a colon left unquoted", () 
 
 test("one whose header cannot be read is left out, as OpenCode does", () => {
   expect(skill("---\n\t: [\n---\nBody.\n")).toBeUndefined()
-  expect(readSkill(join(root(), "nothing"))).toBeUndefined()
+  expect(readSkill(join(root(), "nothing", "SKILL.md"))).toBeUndefined()
 })

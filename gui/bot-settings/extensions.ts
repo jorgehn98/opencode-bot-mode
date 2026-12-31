@@ -22,7 +22,7 @@ export function createExtensions(ctx: WindowContext, bots: Bots, library: Librar
   const I18n = ctx.GetService("I18n")
   const changed = ctx.CreateSignal()
   let tab: ToolKind = "connectors"
-  const open = { common: false, group: false, available: true }
+  const open = { workdir: false, common: false, group: false, available: true }
 
   /** The server works out what it means: two switches pressed in a row must not undo each other. */
   async function change(holder: Holder, kind: ToolKind, ref: string, on: boolean) {
@@ -79,6 +79,9 @@ export function createExtensions(ctx: WindowContext, bots: Bots, library: Librar
     let own: Array<{ ref: string; on?: boolean }>
     let common: Array<{ ref: string; on?: boolean }> = []
     let group: Array<{ ref: string; on?: boolean }> = []
+    // Those of its working folder, which have no switch.
+    const folder =
+      holder.kind === "bot" && kind === "skills" ? (data.folder?.[holder.id] ?? []).map((ref) => ({ ref })) : []
     if (holder.kind === "bot") {
       const all = received({
         common: data.common,
@@ -116,10 +119,13 @@ export function createExtensions(ctx: WindowContext, bots: Bots, library: Librar
             heading(I18n.T(`extensions.here.${holder.kind}${kind === "skills" ? ".skills" : ""}`)),
             card(view, holder, kind, "own", own),
           ])
-        : ui.col({ w: "full", gap: 6 }, [
-            heading(I18n.T(`extensions.none.${kind}`)),
-            muted(I18n.T(`extensions.none.${kind}.about`)),
-          ]),
+        : folder.length
+          ? null
+          : ui.col({ w: "full", gap: 6 }, [
+              heading(I18n.T(`extensions.none.${kind}`)),
+              muted(I18n.T(`extensions.none.${kind}.about`)),
+            ]),
+      folded(view, holder, kind, "workdir", I18n.T("bot.workdir"), folder),
       folded(view, holder, kind, "common", I18n.T("extensions.shared.common"), common),
       folded(view, holder, kind, "group", I18n.T("extensions.shared.group"), group),
       folded(view, holder, kind, "available", I18n.T("extensions.available"), available),
@@ -130,7 +136,7 @@ export function createExtensions(ctx: WindowContext, bots: Bots, library: Librar
 
   /** What others share starts folded for each bot and group. */
   const enter = () => {
-    open.common = open.group = false
+    open.workdir = open.common = open.group = false
   }
 
   return { changed, enter, render }

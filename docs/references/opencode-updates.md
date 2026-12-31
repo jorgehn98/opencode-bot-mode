@@ -41,6 +41,8 @@ Lo primero que hay que comprobar: si cambia, no sale ningún error.
 | `.opencode/plugins` como carpeta de plugins, con enlaces | `server/library/own.ts` | `core/src/config/plugin/source.ts`, `core/src/plugin/source-directory.ts` | Los plugins no cargan, o cargan dos veces |
 | El aviso `config.updated` | `server/index.ts` | `schema/src/config.ts`, `core/src/config.ts` | Una skill asignada o quitada no llega hasta reiniciar |
 | Lectura de `SKILL.md`, copiada | `server/library/skill-file.ts` | `core/src/config/plugin/skill-file.ts` | Una skill se carga distinto que en Normal |
+| Al leer fuera de la carpeta de la sesión no se añaden `AGENTS.md` (sí con la carpeta de trabajo dentro de la del bot, o con `machines` y un `cd` a ella: aceptado) | `server/library/folder.ts` | `core/src/session/instructions.ts` | El de la carpeta de trabajo llega dos veces |
+| Dónde se buscan las skills de una carpeta y cuál gana, copiado | `server/library/folder.ts` | `core/src/config/plugin/skill-scan.ts`, `skill.ts` y su orden en `core/src/plugin/internal.ts` | Las de la carpeta de trabajo no son las mismas que en Normal |
 
 ### Sesiones, tarjetas y automatizaciones
 
