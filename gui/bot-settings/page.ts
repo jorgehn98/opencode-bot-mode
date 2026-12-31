@@ -47,9 +47,9 @@ export function addSettingsPage(
   let shown = false
 
   const rules = createText(ctx, (_, text) => bots.run("common", { rules: text }))
-  /** A deleted group has nothing left to save. */
+  /** One of a group that is gone is not sent. It stays typed, in case its file was only unreadable for a moment. */
   const saveGroup = async (input: { id: string; name?: string; rules?: string }) =>
-    !bots.groups().some((group) => group.id === input.id) || bots.run("group", input)
+    bots.groups().some((group) => group.id === input.id) && bots.run("group", input)
   const groupName = createText(ctx, (id, name) => saveGroup({ id, name }))
   const groupRules = createText(ctx, (id, text) => saveGroup({ id, rules: text }))
   const commitGroup = () => [groupName, groupRules].forEach((text) => task.spawn(text.commit))
