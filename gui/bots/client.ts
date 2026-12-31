@@ -16,7 +16,7 @@ export interface Project {
   image?: ImageId
 }
 
-/** Three times the largest it is drawn. Whole, a few icons go over what OpenCode keeps, and it drops some. */
+/** Three times the largest it is drawn. Whole, a few icons go over what OpenCode keeps, and it drops some. An SVG is never made smaller. */
 const ICON = 96
 
 export function createBots(ctx: WindowContext) {
@@ -108,7 +108,7 @@ export function createBots(ctx: WindowContext) {
     projects = response.json
     for (const project of projects) if (owns(project.canonical)) loadImage(project)
     // OpenCode also tells when a project was merely used: only what is shown counts.
-    const shown = JSON.stringify(projects.map((project) => [project.id, project.canonical, project.name, project.icon]))
+    const shown = JSON.stringify(projects.map((project) => [project.id, project.canonical, project.name, project.icon, project.image]))
     if (shown !== shownProjects) {
       shownProjects = shown
       changed.Fire()
@@ -130,9 +130,14 @@ export function createBots(ctx: WindowContext) {
   function icons() {
     return projects.map((project) => {
       if (project.image === undefined) return ""
-      // One OpenCode dropped to save memory says it failed: asked for again, it loads. One that is wrong stays so.
-      if (Images.State(project.image).status === "failed") loadImage(project)
-      return Images.State(project.image).status
+      const status = Images.State(project.image).status
+      if (status !== "failed") return status
+      // One OpenCode dropped to save memory says so too: asked for again, it is another. The same one is wrong,
+      // and the bot keeps its letter.
+      const before = project.image
+      loadImage(project)
+      if (project.image === before) project.image = undefined
+      return project.image === undefined ? "" : "loading"
     })
   }
 

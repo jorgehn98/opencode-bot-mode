@@ -516,6 +516,17 @@ export async function run({ model }: { model: ReturnType<typeof startModel> }) {
   await tap("comun", "switch")
   await until("the skill on every bot", () => commonFile().tools?.skills?.includes("/h/.config/opencode-bots/skills/comun"))
   check(true, "rules, compaction and a skill are set for every bot")
+  await d.press("Apariencia", -1)
+  await d.gone("Para todos los bots")
+  // OpenCode takes a moment to tell of the page, and a window at rest until the pointer moves.
+  await Bun.sleep(3000)
+  await d.input({ type: "move", x: 900, y: 700 })
+  await Bun.sleep(1000)
+  await d.press("Bots", -1)
+  await element("Para todos los bots")
+  await until("no switch of a skill", async () => !(await d.elements()).some((e) => e.role === "switch" && e.rect[2] > 0 && e.text === "propia"))
+  await element("Disponibles", "button")
+  check(true, "and its sections are folded again after another page of Settings")
 
   await tap("Nuevo grupo", "button")
   await element("Crear", "button")

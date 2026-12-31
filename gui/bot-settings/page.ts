@@ -273,8 +273,11 @@ export function addSettingsPage(
         .join(":")
       return view.Memo("bots", `${version}:${place.over()}`, () => {
         const bot = at.page === "bot" ? (bots.list() ?? []).find((bot) => bot.id === (at as { id: string }).id) : undefined
-        if (at.page === "bot" && !bot) at = { page: "list" }
-        if (at.page === "group" && !bots.groups().some((group) => group.id === (at as { id: string }).id)) at = { page: "list" }
+        const gone = at.page === "bot" ? !bot : at.page === "group" && !bots.groups().some((group) => group.id === (at as { id: string }).id)
+        if (gone) {
+          at = { page: "list" }
+          extensions.enter()
+        }
         if (at.page === "list") {
           const searching = place.searchBox(view, search, I18n.T("settings.search"), I18n.T("common.clear"))
           return place.described(I18n.T("settings.description"), searching, ui.col({ w: "full", gap: 16 }, list(view)))
@@ -301,14 +304,13 @@ export function addSettingsPage(
     if (at.page === "bot") task.spawn(botPage.load, at.id)
   })
   App.RouteChanged.Connect((route) => {
+    // Also from one page of Settings to another.
+    extensions.enter()
     // A folder may have moved since the library was last looked at.
     if (route.kind === "settings") {
       if (shown) task.spawn(library.load)
     } else if (at.page !== "list") move({ page: "list" })
-    else {
-      rules.commit()
-      extensions.enter()
-    }
+    else rules.commit()
   })
 
   /** Settings at a bot's own page. */

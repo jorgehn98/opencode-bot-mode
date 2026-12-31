@@ -12,6 +12,7 @@ test("an icon is held small, and asked for again when OpenCode dropped it", asyn
   const signal = () => ({ Connect: () => {}, Fire: () => {}, Version: () => 0 })
   const loaded: Array<[string, unknown]> = []
   const states: string[] = []
+  let wrong = false
   const service = {
     RpcAsync: async () => ({ ok: true, json: { output: { root: "/bots", home: "/h", bots: [], groups: [], common: {} } } }),
     RequestAsync: async () => ({
@@ -22,6 +23,7 @@ test("an icon is held small, and asked for again when OpenCode dropped it", asyn
       ],
     }),
     Load: (source: string, options: unknown) => {
+      if (wrong) return states.length - 1
       states.push("loading")
       return loaded.push([source, options]) - 1
     },
@@ -38,6 +40,11 @@ test("an icon is held small, and asked for again when OpenCode dropped it", asyn
   states[0] = "failed"
   bots.changed.Version()
   expect(bots.project("/bots/bots/sales").image).toBe(1)
+  // One that cannot be drawn is the same one again: the letter takes its place.
+  wrong = true
+  states[1] = "failed"
+  bots.changed.Version()
+  expect(bots.project("/bots/bots/sales").image).toBeUndefined()
 })
 
 test("a save waits for the one before it on the same bot, and not for another bot's", async () => {

@@ -144,7 +144,14 @@ export function createExtensions(ctx: WindowContext, bots: Bots, library: Librar
     ])
   }
 
-  return { changed, enter: () => open.clear(), render }
+  /** Folds them all, for whoever arrives. Told after, since a page may find out as it is drawn. */
+  function enter() {
+    if (!open.size) return
+    open.clear()
+    task.defer(() => changed.Fire())
+  }
+
+  return { changed, enter, render }
 }
 
 export type Extensions = ReturnType<typeof createExtensions>
