@@ -101,10 +101,11 @@ Las dos carpetas siguen `XDG_CONFIG_HOME` y `XDG_DATA_HOME` en todos los sistema
 - **Ajustes.** Una página de plugin lleva siempre su título y no cambia el menú de la izquierda. Con la ventana a 1648 o más, donde todo tiene sitio fijo, un bot o un grupo pinta encima su propio menú y su nombre; con menos van dentro de la página. El bot en el que se está lo recuerda el plugin, y volver a llamar a `Layout.OpenSettings` sube la página arriba. **Probado.**
 - **Cabecera de Ajustes.** Con descripción, su degradado cae sobre la primera tarjeta: la descripción y el buscador de «Bots» los pinta el plugin. **Probado.**
 - **Componentes propios.** Las pestañas de extensiones y el plegable no son `ui.tabs` ni `ui.collapsible`: uno dibuja un carril y el otro no enseña flecha cerrado. **Probado.**
+- **Iconos de los bots.** OpenCode guarda en memoria las imágenes de los plugins ya descodificadas, y por encima de 16 MB suelta las que más llevan sin usarse: con iconos de 1024 puntos bastan tres. El plugin los pide a 96 (`gui/bots/client.ts`), y su estado va en `bots.changed.Version()`, para que lo ya pintado se repita cuando llega una o hay que volver a pedirla. **Probado.**
 - **Radar de «trabajando».** No está en la API de plugins: son dos SVG animados superpuestos, porque un icono admite 16 animaciones y el radar tiene 24. **Probado.**
 - **Búsqueda de Bots.** Diálogo propio que compara títulos y nombres de bot con lo que la ventana ya tiene, y pide las archivadas al abrirse. La API de OpenCode no busca dentro de los mensajes. **Leído.**
 - **Estados.** `Sessions` solo sabe que una sesión falló si ha cargado su conversación, y no sabe cuál está sin ver: las listas siguen los avisos de OpenCode. **Leído.**
-- **Formularios.** Uno que desaparece con el cursor dentro pierde lo que se teclea: al releer un bot, lo escrito sin guardar gana, y al cambiar de página se guarda antes. **Probado.**
+- **Formularios.** Uno que desaparece con el cursor dentro pierde lo que se teclea: al releer un bot, lo escrito sin guardar gana, y al cambiar de página se guarda antes. OpenCode conserva el texto de un campo al recargar el plugin, así que uno que aún no se ha rellenado no se guarda. **Probado.**
 
 En reposo el plugin solo reacciona a los avisos de OpenCode. Además, una vez por hora, cada copia mira si quedó alguna tarjeta por arrancar y, con el repaso encendido, si toca alguno. Con 20 bots activos el servicio pasó de unos 150 a unos 600 MB, sin contar los conectores. **Probado** en una versión anterior.
 

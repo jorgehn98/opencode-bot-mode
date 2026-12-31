@@ -84,6 +84,7 @@ Las medidas de sitio están todas en `gui/native.ts`. Las de filas, tarjetas y t
 | Menú de un bot (botón derecho y tres puntos); mira cada 0,1 s si sigue abierto, porque no hay aviso de cierre | `gui/menu.ts` | `crates/opencode-ui/src/popover/`, `crates/opencode-ui/src/popup/` |
 | Filas de los bots en Inicio, dibujadas como las de proyectos | `gui/home/home.ts` | `apps/desktop/src/shell/view/home/projects.rs` |
 | Estados y radar | `gui/sessions/rows.ts`, `gui/icons/` | `crates/opencode-ui/src/style.rs`, `apps/desktop/src/shell/navigation/row/` |
+| Iconos de los bots: cuánto guarda OpenCode antes de soltar una imagen, y que una suelta diga `failed` | `gui/bots/client.ts` | `crates/opencode-plugin-runtime/src/images/`, `apps/desktop/src/plugin_host/services/images.rs` |
 | Formatos de imagen de un icono | `gui/bot-settings/bot.ts` | `features/settings/src/pages/project/avatar.rs` |
 | Qué se pinta por encima de qué (`raise`, ventanas, menús) | `gui/native.ts` | `apps/desktop/src/plugin_host/ui/slots.rs` |
 

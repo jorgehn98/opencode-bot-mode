@@ -12,12 +12,18 @@ export interface Project {
   canonical: string
   name?: string
   icon?: { url?: string; override?: string; color?: string }
+  /** The image of its icon, as the window holds it. */
+  image?: ImageId
 }
+
+/** Three times the largest it is drawn. Whole, a few icons go over what OpenCode keeps, and it drops some. */
+const ICON = 96
 
 export function createBots(ctx: WindowContext) {
   const Server = ctx.GetService("Server")
   const I18n = ctx.GetService("I18n")
   const Toast = ctx.GetService("Toast")
+  const Images = ctx.GetService("Images")
   const changed = ctx.CreateSignal()
   let root = ""
   let home = ""
@@ -100,6 +106,7 @@ export function createBots(ctx: WindowContext) {
       if (!response.ok) return
     }
     projects = response.json
+    for (const project of projects) if (owns(project.canonical)) loadImage(project)
     // OpenCode also tells when a project was merely used: only what is shown counts.
     const shown = JSON.stringify(projects.map((project) => [project.id, project.canonical, project.name, project.icon]))
     if (shown !== shownProjects) {
@@ -112,6 +119,21 @@ export function createBots(ctx: WindowContext) {
       if (!project || bot.broken || (project.name === bot.name && project.icon?.color)) continue
       await patchProject(project, { name: bot.name, icon: { color: project.icon?.color ?? colorOf(bot.id) } })
     }
+  }
+
+  function loadImage(project: Project) {
+    const source = project.icon?.override
+    project.image = source ? Images.Load(source, { maxSize: ICON }) : undefined
+  }
+
+  /** How the icons stand: what is drawn once and kept has to be drawn again as each one lands. */
+  function icons() {
+    return projects.map((project) => {
+      if (project.image === undefined) return ""
+      // One OpenCode dropped to save memory says it failed: asked for again, it loads. One that is wrong stays so.
+      if (Images.State(project.image).status === "failed") loadImage(project)
+      return Images.State(project.image).status
+    })
   }
 
   /** The project of a folder, only if the folder is the project's own. */
@@ -139,6 +161,9 @@ export function createBots(ctx: WindowContext) {
   const request = (method: "GET" | "POST" | "PATCH" | "DELETE", path: string, body?: unknown, directory?: string) =>
     Server.RequestAsync(method, path, body, { directory })
 
+  /** True for any folder that belongs to a bot. */
+  const owns = (directory: string | undefined) => root !== "" && !!directory?.startsWith(`${root}/bots/`)
+
   const explain = (error: BotError | "unavailable") => Toast.Error(I18n.T(`error.${error}`))
 
   Server.OnEvent("project.").Connect(() => task.spawn(loadProjects))
@@ -147,7 +172,7 @@ export function createBots(ctx: WindowContext) {
   task.spawn(reload)
 
   return {
-    changed,
+    changed: { Connect: changed.Connect, Version: () => `${changed.Version()}:${icons()}` },
     call,
     request,
     explain,
@@ -161,8 +186,7 @@ export function createBots(ctx: WindowContext) {
     failed: () => failed,
     /** The bot whose folder is `directory`. */
     at: (directory: string | undefined) => list?.find((bot) => bot.directory === directory),
-    /** True for any folder that belongs to a bot. */
-    owns: (directory: string | undefined) => root !== "" && !!directory?.startsWith(`${root}/bots/`),
+    owns,
     project: projectAt,
     setIcon,
     setColor,

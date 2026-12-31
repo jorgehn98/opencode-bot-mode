@@ -14,8 +14,7 @@ export function tile(bot: BotSummary, project?: Project, size = 16) {
   const radius = size / 4
   if (bot.broken)
     return ui.row({ w: size, h: size, center: true }, [ui.box({ w: 7, h: 7, radius: 3.5, fill: "status-danger" })])
-  const image = project?.icon?.override
-  if (image) return ui.image({ src: image, w: size, h: size, radius, fit: "cover" })
+  if (project?.image !== undefined) return ui.image({ image: project.image, w: size, h: size, radius, fit: "cover" })
   const color = project?.icon?.color ?? colorOf(bot.id)
   // There is no `avatar-gray`: OpenCode draws that one as a neutral tile.
   const gray = color === "gray"

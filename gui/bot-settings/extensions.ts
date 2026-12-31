@@ -6,7 +6,7 @@ import type { Bots } from "../bots/client"
 import { received } from "../library/effective"
 import type { LibraryStore } from "../library/store"
 import { shortPath } from "./folder"
-import { fold, heading, muted, pills } from "./layout"
+import { fold, muted, pills } from "./layout"
 
 export type Holder = { kind: "bot"; id: string; group?: string } | { kind: "group"; id: string } | { kind: "common" }
 
@@ -16,13 +16,16 @@ const TABS: Array<[ToolKind, string]> = [
   ["skills", "settings.extensions.tab.skills"],
 ]
 
+type Shown = { ref: string; on?: boolean }
+
 const PLACE: Record<ToolKind, string> = { connectors: "opencode.json", plugins: "plugins", skills: "skills" }
 
 export function createExtensions(ctx: WindowContext, bots: Bots, library: LibraryStore) {
   const I18n = ctx.GetService("I18n")
   const changed = ctx.CreateSignal()
   let tab: ToolKind = "connectors"
-  const open = { workdir: false, common: false, group: false, available: true }
+  /** The section unfolded by hand; all start folded, however one gets to them. */
+  const open = new Set<string>()
 
   /** The server works out what it means: two switches pressed in a row must not undo each other. */
   async function change(holder: Holder, kind: ToolKind, ref: string, on: boolean) {
@@ -38,7 +41,7 @@ export function createExtensions(ctx: WindowContext, bots: Bots, library: Librar
   }
 
   /** `on`: its switch; without one, it cannot be turned off here. */
-  function card(view: View, holder: Holder, kind: ToolKind, key: string, items: Array<{ ref: string; on?: boolean }>) {
+  function card(view: View, holder: Holder, kind: ToolKind, key: string, items: Shown[]) {
     return ui.settingsList(
       { key, catalog: true },
       items.map(({ ref, on }) => {
@@ -58,16 +61,20 @@ export function createExtensions(ctx: WindowContext, bots: Bots, library: Librar
     )
   }
 
-  /** A card folded under its title and count. */
-  function folded(view: View, holder: Holder, kind: ToolKind, from: keyof typeof open, title: string, items: Array<{ ref: string; on?: boolean }>) {
-    if (!items.length) return null
+  /** A section folded under its title and count. `words` go under its card, or in its place without one. */
+  function folded(view: View, holder: Holder, kind: ToolKind, from: string, title: string, items: Shown[], words?: string) {
     const toggle = () => {
-      open[from] = !open[from]
+      if (!open.delete(from)) open.add(from)
       changed.Fire()
     }
     return ui.col({ key: from, w: "full", gap: 12 }, [
-      fold(view, `fold-${from}`, title, items.length, open[from], toggle),
-      open[from] ? card(view, holder, kind, `shared-${from}`, items) : null,
+      fold(view, `fold-${from}`, title, items.length, open.has(from), toggle),
+      ...(open.has(from)
+        ? [
+            items.length ? card(view, holder, kind, `shared-${from}`, items) : null,
+            words ? muted(words) : items.length ? null : muted(I18n.T(`extensions.none.${kind}`)),
+          ]
+        : []),
     ])
   }
 
@@ -76,11 +83,11 @@ export function createExtensions(ctx: WindowContext, bots: Bots, library: Librar
     if (!data) return ui.col({ w: "full", py: 24, center: true }, [ui.loader({ size: 16 })])
     const kind = tab
 
-    let own: Array<{ ref: string; on?: boolean }>
-    let common: Array<{ ref: string; on?: boolean }> = []
-    let group: Array<{ ref: string; on?: boolean }> = []
+    let own: Shown[]
+    let common: Shown[] = []
+    let group: Shown[] = []
     // Those of its working folder, which have no switch.
-    const folder =
+    const folder: Shown[] =
       holder.kind === "bot" && kind === "skills" ? (data.folder?.[holder.id] ?? []).map((ref) => ({ ref })) : []
     if (holder.kind === "bot") {
       const all = received({
@@ -98,6 +105,9 @@ export function createExtensions(ctx: WindowContext, bots: Bots, library: Librar
       own = (assigned?.[kind] ?? []).filter((ref) => !common.some((item) => item.ref === ref)).map((ref) => ({ ref, on: true }))
     }
     const used = new Set([...own, ...common, ...group].map((item) => item.ref))
+    // One of the working folder takes the place of another with its name: it shows there alone.
+    const here = (items: Shown[]) =>
+      items.filter(({ ref }) => !folder.some((skill) => skill.ref === (library.item(kind, ref)?.name ?? ref)))
     const available = library
       .items()
       .filter((item) => item.kind === kind && !item.missing && !used.has(item.ref))
@@ -110,36 +120,31 @@ export function createExtensions(ctx: WindowContext, bots: Bots, library: Librar
         kind,
         (id) => {
           tab = id
+          open.clear()
           changed.Fire()
         },
       ),
-      own.length
-        ? ui.col({ w: "full", gap: 12 }, [
-            // "Habilidades" is feminine where the other two are not.
-            heading(I18n.T(`extensions.here.${holder.kind}${kind === "skills" ? ".skills" : ""}`)),
-            card(view, holder, kind, "own", own),
-          ])
-        : folder.length
-          ? null
-          : ui.col({ w: "full", gap: 6 }, [
-              heading(I18n.T(`extensions.none.${kind}`)),
-              muted(I18n.T(`extensions.none.${kind}.about`)),
-            ]),
-      folded(view, holder, kind, "workdir", I18n.T("bot.workdir"), folder),
-      folded(view, holder, kind, "common", I18n.T("extensions.shared.common"), common),
-      folded(view, holder, kind, "group", I18n.T("extensions.shared.group"), group),
-      folded(view, holder, kind, "available", I18n.T("extensions.available"), available),
-      // Where more of them are added.
-      muted(I18n.T(`extensions.add.${kind}`, { path: shortPath(`${bots.root()}/${PLACE[kind]}`, bots.home()) })),
+      // "Habilidades" is feminine where the other two are not.
+      folded(view, holder, kind, "own", I18n.T(`extensions.here.${holder.kind}${kind === "skills" ? ".skills" : ""}`), here(own)),
+      folder.length ? folded(view, holder, kind, "workdir", I18n.T("bot.workdir"), folder) : null,
+      holder.kind === "common" ? null : folded(view, holder, kind, "common", I18n.T("extensions.shared.common"), here(common)),
+      holder.kind === "bot" && data.groups[holder.group ?? ""]
+        ? folded(view, holder, kind, "group", I18n.T("extensions.shared.group"), here(group))
+        : null,
+      folded(
+        view,
+        holder,
+        kind,
+        "available",
+        I18n.T("extensions.available"),
+        here(available),
+        // Where more of them are added.
+        I18n.T(`extensions.add.${kind}`, { path: shortPath(`${bots.root()}/${PLACE[kind]}`, bots.home()) }),
+      ),
     ])
   }
 
-  /** What others share starts folded for each bot and group. */
-  const enter = () => {
-    open.workdir = open.common = open.group = false
-  }
-
-  return { changed, enter, render }
+  return { changed, enter: () => open.clear(), render }
 }
 
 export type Extensions = ReturnType<typeof createExtensions>

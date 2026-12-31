@@ -8,6 +8,7 @@ import type { Extensions } from "./extensions"
 import { shortPath } from "./folder"
 import { muted, tall, title as heading } from "./layout"
 import type { createModelPanel } from "./model"
+import { createTabs } from "./tabs"
 import { createText, type Text } from "./text"
 
 /** Those of OpenCode's "Edit project". */
@@ -28,7 +29,6 @@ export function createBotPage(
   const Workspace = ctx.GetService("Workspace")
   const changed = ctx.CreateSignal()
   let id = ""
-  let tab: "general" | "extensions" = "general"
   let settings: Methods["get"]["output"] | undefined
   /** OpenCode's default model, what a bot without its own runs on. */
   let usual: ModelChoice | undefined
@@ -46,9 +46,16 @@ export function createBotPage(
     Text
   >
   const commit = () => TEXTS.forEach((field) => task.spawn(texts[field].commit))
-  /** A bot is entered on its General, as a project. */
+  const tabs = createTabs(
+    ctx,
+    () => {
+      commit()
+      extensions.enter()
+    },
+    top,
+  )
   const enter = (bot: string) => {
-    tab = "general"
+    tabs.reset()
     task.spawn(load, bot)
   }
 
@@ -174,20 +181,6 @@ export function createBotPage(
     ])
   }
 
-  const TABS: Array<["general" | "extensions", string, IconName]> = [
-    ["general", "settings.general.section.general", "folder"],
-    ["extensions", "settings.tab.extensions", "extensions"],
-  ]
-
-  function select(next: "general" | "extensions") {
-    commit()
-    tab = next
-    changed.Fire()
-    top()
-  }
-
-  const tabs = () => TABS.map(([id, words, icon]) => ({ label: I18n.T(words), icon, on: tab === id, press: () => select(id) }))
-
   const title = (bot: BotSummary) => [
     tile(bot, bots.project(bot.directory), 32),
     heading(bot.name, { truncate: true, grow: 1 }),
@@ -197,7 +190,7 @@ export function createBotPage(
     if (bot.broken) return muted(I18n.T("error.broken"))
     if (error && bot.id === id) return ui.text(error, { size: 13, lineHeight: 18, color: "status-danger", role: "alert" })
     if (!settings || bot.id !== id) return ui.col({ w: "full", py: 24, center: true }, [ui.loader({ size: 16 })])
-    return tab === "general" ? general(view, bot, settings) : extensions.render(view, { kind: "bot", id: bot.id, group: settings.group })
+    return tabs.current() === "general" ? general(view, bot, settings) : extensions.render(view, { kind: "bot", id: bot.id, group: settings.group })
   }
 
   /** With the tabs inside the page, where OpenCode's menu cannot be covered. */
@@ -205,15 +198,7 @@ export function createBotPage(
     const usable = !bot.broken && !!settings && bot.id === id
     return [
       ui.row({ w: "full", gap: 12, align: "center" }, title(bot)),
-      usable
-        ? ui.tabs({
-            key: "tabs",
-            variant: "underline",
-            value: tab,
-            items: TABS.map(([id, words]) => ({ id, label: I18n.T(words) })),
-            onChange: view.Handler((event) => select(event.value === "extensions" ? "extensions" : "general")),
-          })
-        : null,
+      usable ? tabs.bar(view) : null,
       body(view, bot),
     ]
   }

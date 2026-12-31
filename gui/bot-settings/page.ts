@@ -12,6 +12,7 @@ import { compactionSelect } from "./compaction"
 import { createExtensions } from "./extensions"
 import { createModelPanel } from "./model"
 import { entries, heading, muted, tall, title } from "./layout"
+import { createTabs } from "./tabs"
 import { createText } from "./text"
 
 type At = { page: "list" } | { page: "bot" | "group"; id: string }
@@ -44,6 +45,15 @@ export function addSettingsPage(
   const groupName = createText(ctx, (id, name) => save("group", { id, name }))
   const groupRules = createText(ctx, (id, text) => save("group", { id, rules: text }))
 
+  const groupTabs = createTabs(
+    ctx,
+    () => {
+      for (const text of [groupName, groupRules]) task.spawn(text.commit)
+      extensions.enter()
+    },
+    top,
+  )
+
   function fill() {
     rules.fill("common", bots.common().rules)
     const group = at.page === "group" ? bots.groups().find((other) => other.id === (at as { id: string }).id) : undefined
@@ -66,6 +76,7 @@ export function addSettingsPage(
     extensions.enter()
     at = to
     if (to.page === "bot") botPage.enter(to.id)
+    if (to.page === "group") groupTabs.reset()
     fill()
   }
 
@@ -115,9 +126,6 @@ export function addSettingsPage(
     ui.row({ w: "full" }, [
       ui.button({ text: I18n.T("settings.back"), icon: "arrow-left", size: "small", variant: "ghost-muted", onPress: view.Handler(leave) }),
     ])
-
-  const extensionsOf = (view: View, holder: Parameters<typeof extensions.render>[1]) =>
-    ui.col({ w: "full", gap: 12 }, [heading(I18n.T("settings.tab.extensions")), extensions.render(view, holder)])
 
   function list(view: View) {
     const needle = search.Text().trim().toLocaleLowerCase()
@@ -222,6 +230,7 @@ export function addSettingsPage(
   })
 
   function groupBody(view: View, id: string) {
+    if (groupTabs.current() === "extensions") return [extensions.render(view, { kind: "group", id })]
     const members = (bots.list() ?? []).filter((bot) => bot.group === id)
     return [
       ui.settingsList({ key: "group" }, [
@@ -232,7 +241,6 @@ export function addSettingsPage(
         heading(I18n.T("mode.bots")),
         members.length ? entries(view, "members", members.map((bot) => botEntry(view, bot))) : muted(I18n.T("group.bots.empty")),
       ]),
-      extensionsOf(view, { kind: "group", id }),
       ui.row({ w: "full" }, [
         ui.button({ text: I18n.T("action.delete.more"), variant: "danger", onPress: view.Handler(() => removeGroup(id)) }),
       ]),
@@ -260,7 +268,7 @@ export function addSettingsPage(
         })
       }
       const typed = [rules.editor, groupName.editor, groupRules.editor, search, ...botPage.editors]
-      const version = [changed, botPage.changed, extensions.changed, library.changed, bots.changed, place.changed, ...typed]
+      const version = [changed, botPage.changed, botPage.tabs.changed, groupTabs.changed, extensions.changed, library.changed, bots.changed, place.changed, ...typed]
         .map((source) => source.Version())
         .join(":")
       return view.Memo("bots", `${version}:${place.over()}`, () => {
@@ -276,11 +284,11 @@ export function addSettingsPage(
           return ui.col(
             { w: "full" },
             bot
-              ? place.settingsMenu.page(view, menu, botPage.tabs(), botPage.title(bot), [botPage.body(view, bot)])
-              : place.settingsMenu.page(view, menu, [], [groupTitle()], groupBody(view, at.id)),
+              ? place.settingsMenu.page(view, menu, botPage.tabs.menu(), botPage.title(bot), [botPage.body(view, bot)])
+              : place.settingsMenu.page(view, menu, groupTabs.menu(), [groupTitle()], groupBody(view, at.id)),
           )
         }
-        const content = bot ? botPage.render(view, bot) : [groupTitle(), ...groupBody(view, at.id)]
+        const content = bot ? botPage.render(view, bot) : [groupTitle(), groupTabs.bar(view), ...groupBody(view, at.id)]
         return ui.col({ w: "full", gap: 16 }, [back(view), ...content])
       })
     },
@@ -297,7 +305,10 @@ export function addSettingsPage(
     if (route.kind === "settings") {
       if (shown) task.spawn(library.load)
     } else if (at.page !== "list") move({ page: "list" })
-    else rules.commit()
+    else {
+      rules.commit()
+      extensions.enter()
+    }
   })
 
   /** Settings at a bot's own page. */
