@@ -28,10 +28,9 @@ export function createExtensions(ctx: WindowContext, bots: Bots, library: Librar
   const open = new Set<string>()
 
   /** The server works out what it means: two switches pressed in a row must not undo each other. */
-  async function change(holder: Holder, kind: ToolKind, ref: string, on: boolean) {
+  function change(holder: Holder, kind: ToolKind, ref: string, on: boolean) {
     const to = holder.kind === "bot" ? { bots: [holder.id] } : holder.kind === "group" ? { groups: [holder.id] } : { common: true }
-    const answer = await bots.call("assign", { item: { kind, ref }, [on ? "add" : "remove"]: to })
-    if (!answer.ok) bots.explain(answer.error)
+    return bots.run("assign", { item: { kind, ref }, [on ? "add" : "remove"]: to })
   }
 
   /** An MCP server's dot, as in OpenCode's Extensions: a ring when disabled. */
@@ -83,28 +82,22 @@ export function createExtensions(ctx: WindowContext, bots: Bots, library: Librar
     if (!data) return ui.col({ w: "full", py: 24, center: true }, [ui.loader({ size: 16 })])
     const kind = tab
 
-    let own: Shown[]
-    let common: Shown[] = []
-    let group: Shown[] = []
     // Those of its working folder, which have no switch.
     const folder: Shown[] =
       holder.kind === "bot" && kind === "skills" ? (data.folder?.[holder.id] ?? []).map((ref) => ({ ref })) : []
-    if (holder.kind === "bot") {
-      const all = received({
-        common: data.common,
-        group: data.groups[holder.group ?? ""],
-        own: data.bots[holder.id],
-        without: data.without[holder.id],
-      })[kind]
-      const at = (level: string) => all.filter((item) => item.from === level).map((item) => ({ ref: item.id, on: !item.removed }))
-      ;[own, common, group] = [at("bot"), at("common"), at("group")]
-    } else {
-      const assigned = holder.kind === "common" ? data.common : data.groups[holder.id]
-      if (holder.kind === "group") common = (data.common[kind] ?? []).map((ref) => ({ ref }))
-      // What every bot has shows there alone; the group keeps it for when they no longer do.
-      own = (assigned?.[kind] ?? []).filter((ref) => !common.some((item) => item.ref === ref)).map((ref) => ({ ref, on: true }))
-    }
-    const used = new Set([...own, ...common, ...group].map((item) => item.ref))
+    const all = received({
+      common: data.common,
+      ...(holder.kind === "group" ? { group: data.groups[holder.id] } : {}),
+      ...(holder.kind === "bot"
+        ? { group: data.groups[holder.group ?? ""], own: data.bots[holder.id], without: data.without[holder.id] }
+        : {}),
+    })[kind]
+    /** A group has no switch for what every bot has: only a bot takes something out. */
+    const at = (level: Holder["kind"]): Shown[] =>
+      all
+        .filter((item) => item.from === level)
+        .map((item) => ({ ref: item.id, ...(holder.kind === "group" && level === "common" ? {} : { on: !item.removed }) }))
+    const used = new Set(all.map((item) => item.id))
     // One of the working folder takes the place of another with its name: it shows there alone.
     const here = (items: Shown[]) =>
       items.filter(({ ref }) => !folder.some((skill) => skill.ref === (library.item(kind, ref)?.name ?? ref)))
@@ -125,11 +118,11 @@ export function createExtensions(ctx: WindowContext, bots: Bots, library: Librar
         },
       ),
       // "Habilidades" is feminine where the other two are not.
-      folded(view, holder, kind, "own", I18n.T(`extensions.here.${holder.kind}${kind === "skills" ? ".skills" : ""}`), here(own)),
+      folded(view, holder, kind, "own", I18n.T(`extensions.here.${holder.kind}${kind === "skills" ? ".skills" : ""}`), here(at(holder.kind))),
       folder.length ? folded(view, holder, kind, "workdir", I18n.T("bot.workdir"), folder) : null,
-      holder.kind === "common" ? null : folded(view, holder, kind, "common", I18n.T("extensions.shared.common"), here(common)),
+      holder.kind === "common" ? null : folded(view, holder, kind, "common", I18n.T("extensions.shared.common"), here(at("common"))),
       holder.kind === "bot" && data.groups[holder.group ?? ""]
-        ? folded(view, holder, kind, "group", I18n.T("extensions.shared.group"), here(group))
+        ? folded(view, holder, kind, "group", I18n.T("extensions.shared.group"), here(at("group")))
         : null,
       folded(
         view,

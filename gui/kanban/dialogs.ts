@@ -7,7 +7,7 @@ import type { Fields } from "../bots/fields"
 import type { SessionStore } from "../sessions/store"
 import { titled } from "../titled"
 import { columnOf, waitsOn } from "./column"
-import { overPrompt } from "../native"
+import { confirmDelete } from "../native"
 
 /** The date and the card it waits for, of one not started. */
 export function startsWhen(I18n: I18nService, item: Card, cards: Card[]) {
@@ -70,17 +70,8 @@ export function createCardDialogs(
 
   async function remove(item: Card) {
     Dialog.Close()
-    const sure = await overPrompt(() => Dialog.ConfirmAsync({
-      title: I18n.T("kanban.delete.title", { name: item.title }),
-      body: I18n.T("kanban.delete.body"),
-      confirmLabel: I18n.T("common.delete"),
-      cancelLabel: I18n.T("common.cancel"),
-      destructive: true,
-    }))
-    if (!sure) return
-    const answer = await bots.call("removeCard", { id: item.id })
-    if (!answer.ok) return bots.explain(answer.error)
-    cards.reload()
+    if (!(await confirmDelete(ctx, I18n.T("kanban.delete.title", { name: item.title }), I18n.T("kanban.delete.body")))) return
+    if (await bots.run("removeCard", { id: item.id })) cards.reload()
   }
 
   const entry = (line: CardEntry) =>

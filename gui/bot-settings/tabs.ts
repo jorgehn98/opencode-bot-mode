@@ -42,3 +42,5 @@ export function createTabs(ctx: WindowContext, leave: () => void, top: () => voi
       }),
   }
 }
+
+export type Tabs = ReturnType<typeof createTabs>

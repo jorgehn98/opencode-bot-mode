@@ -4,7 +4,7 @@ import type { Bots } from "../bots/client"
 import type { SessionStore } from "./store"
 import type { Row } from "./state"
 import type { OpenMenu } from "../menu"
-import { overPrompt } from "../native"
+import { confirmDelete, overPrompt } from "../native"
 
 export function createActions(ctx: WindowContext, bots: Bots, sessions: SessionStore, openMenu: OpenMenu) {
   const Server = ctx.GetService("Server")
@@ -33,14 +33,7 @@ export function createActions(ctx: WindowContext, bots: Bots, sessions: SessionS
   }
 
   async function remove(row: { id: string; title: string }) {
-    const sure = await overPrompt(() => Dialog.ConfirmAsync({
-      title: I18n.T("session.delete.title", { name: row.title }),
-      body: I18n.T("session.delete.body"),
-      confirmLabel: I18n.T("common.delete"),
-      cancelLabel: I18n.T("common.cancel"),
-      destructive: true,
-    }))
-    if (!sure) return
+    if (!(await confirmDelete(ctx, I18n.T("session.delete.title", { name: row.title }), I18n.T("session.delete.body")))) return
     if (!(await bots.request("DELETE", path(row.id))).ok) return failed()
     closeTab(row.id)
   }

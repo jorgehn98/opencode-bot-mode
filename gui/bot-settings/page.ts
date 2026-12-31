@@ -3,7 +3,7 @@
 import ui from "@opencode/ui"
 import type { BotSummary, ModelChoice } from "../../contract/types"
 import type { Bots } from "../bots/client"
-import { overPrompt, type Layout as Place } from "../native"
+import { confirmDelete, overPrompt, type Layout as Place } from "../native"
 import { tile } from "../bots/tile"
 import type { LibraryStore } from "../library/store"
 import { titled } from "../titled"
@@ -30,29 +30,26 @@ export function addSettingsPage(
   const Layout = ctx.GetService("Layout")
   const extensions = createExtensions(ctx, bots, library)
   const models = createModelPanel(ctx, bots)
-  const botPage = createBotPage(ctx, bots, extensions, models, top)
+  /** One for both pages, since only one of them shows. */
+  const tabs = createTabs(
+    ctx,
+    () => {
+      if (at.page === "bot") botPage.commit()
+      else commitGroup()
+      extensions.enter()
+    },
+    top,
+  )
+  const botPage = createBotPage(ctx, bots, extensions, models, tabs)
   const changed = ctx.CreateSignal()
   const search = ctx.CreateEditor()
   let at: At = { page: "list" }
   let shown = false
 
-  async function save(method: "common" | "group", input: object) {
-    const answer = await bots.call(method, input)
-    if (!answer.ok) bots.explain(answer.error)
-    return answer.ok
-  }
-  const rules = createText(ctx, (_, text) => save("common", { rules: text }))
-  const groupName = createText(ctx, (id, name) => save("group", { id, name }))
-  const groupRules = createText(ctx, (id, text) => save("group", { id, rules: text }))
-
-  const groupTabs = createTabs(
-    ctx,
-    () => {
-      for (const text of [groupName, groupRules]) task.spawn(text.commit)
-      extensions.enter()
-    },
-    top,
-  )
+  const rules = createText(ctx, (_, text) => bots.run("common", { rules: text }))
+  const groupName = createText(ctx, (id, name) => bots.run("group", { id, name }))
+  const groupRules = createText(ctx, (id, text) => bots.run("group", { id, rules: text }))
+  const commitGroup = () => [groupName, groupRules].forEach((text) => task.spawn(text.commit))
 
   function fill() {
     rules.fill("common", bots.common().rules)
@@ -71,12 +68,13 @@ export function addSettingsPage(
 
   /** What is being typed is saved before its field goes. */
   function move(to: At) {
-    for (const text of [rules, groupName, groupRules]) task.spawn(text.commit)
+    task.spawn(rules.commit)
+    commitGroup()
     botPage.commit()
     extensions.enter()
+    tabs.reset()
     at = to
-    if (to.page === "bot") botPage.enter(to.id)
-    if (to.page === "group") groupTabs.reset()
+    if (to.page === "bot") task.spawn(botPage.load, to.id)
     fill()
   }
 
@@ -102,18 +100,8 @@ export function addSettingsPage(
   }
 
   async function removeGroup(id: string) {
-    const sure = await overPrompt(() =>
-      Dialog.ConfirmAsync({
-        title: I18n.T("group.delete.title", { name: groupName.editor.Text() }),
-        body: I18n.T("group.delete.body"),
-        confirmLabel: I18n.T("common.delete"),
-        cancelLabel: I18n.T("common.cancel"),
-        destructive: true,
-      }),
-    )
-    if (!sure) return
-    const answer = await bots.call("removeGroup", { id })
-    if (!answer.ok) return bots.explain(answer.error)
+    if (!(await confirmDelete(ctx, I18n.T("group.delete.title", { name: groupName.editor.Text() }), I18n.T("group.delete.body")))) return
+    if (!(await bots.run("removeGroup", { id }))) return
     await bots.reload()
     go({ page: "list" })
   }
@@ -172,14 +160,14 @@ export function addSettingsPage(
       ui.settingsList({ key: "common" }, [
         ui.settingsRow(
           { id: "compaction", title: I18n.T("bot.compaction"), description: I18n.T("settings.compaction") },
-          compactionSelect(view, I18n, bots.common().compaction, (value) => task.spawn(save, "common", { compaction: value })),
+          compactionSelect(view, I18n, bots.common().compaction, (value) => task.spawn(bots.run, "common", { compaction: value })),
         ),
         ui.settingsRow(
           { id: "review", title: I18n.T("settings.review"), description: I18n.T("settings.review.hint") },
           ui.switch({
             checked: bots.common().review,
             label: I18n.T("settings.review"),
-            onChange: view.Handler(async () => await save("common", { review: !bots.common().review })),
+            onChange: view.Handler(async () => await bots.run("common", { review: !bots.common().review })),
           }),
         ),
         bots.common().review ? reviewModel(view) : null,
@@ -196,7 +184,7 @@ export function addSettingsPage(
   /** The model of the daily review: none means each bot's own, and there is a way back to it. */
   function reviewModel(view: View) {
     const chosen = bots.common().reviewModel
-    const choose = (model: ModelChoice | null) => task.spawn(save, "common", { reviewModel: model })
+    const choose = (model: ModelChoice | null) => task.spawn(bots.run, "common", { reviewModel: model })
     const label = I18n.T("settings.review.model")
     return ui.settingsRow(
       { id: "review-model", title: label },
@@ -230,7 +218,7 @@ export function addSettingsPage(
   })
 
   function groupBody(view: View, id: string) {
-    if (groupTabs.current() === "extensions") return [extensions.render(view, { kind: "group", id })]
+    if (tabs.current() === "extensions") return [extensions.render(view, { kind: "group", id })]
     const members = (bots.list() ?? []).filter((bot) => bot.group === id)
     return [
       ui.settingsList({ key: "group" }, [
@@ -268,7 +256,7 @@ export function addSettingsPage(
         })
       }
       const typed = [rules.editor, groupName.editor, groupRules.editor, search, ...botPage.editors]
-      const version = [changed, botPage.changed, botPage.tabs.changed, groupTabs.changed, extensions.changed, library.changed, bots.changed, place.changed, ...typed]
+      const version = [changed, botPage.changed, tabs.changed, extensions.changed, library.changed, bots.changed, place.changed, ...typed]
         .map((source) => source.Version())
         .join(":")
       return view.Memo("bots", `${version}:${place.over()}`, () => {
@@ -289,11 +277,11 @@ export function addSettingsPage(
           return ui.col(
             { w: "full" },
             bot
-              ? place.settingsMenu.page(view, menu, botPage.tabs.menu(), botPage.title(bot), [botPage.body(view, bot)])
-              : place.settingsMenu.page(view, menu, groupTabs.menu(), [groupTitle()], groupBody(view, at.id)),
+              ? place.settingsMenu.page(view, menu, tabs.menu(), botPage.title(bot), [botPage.body(view, bot)])
+              : place.settingsMenu.page(view, menu, tabs.menu(), [groupTitle()], groupBody(view, at.id)),
           )
         }
-        const content = bot ? botPage.render(view, bot) : [groupTitle(), groupTabs.bar(view), ...groupBody(view, at.id)]
+        const content = bot ? botPage.render(view, bot) : [groupTitle(), tabs.bar(view), ...groupBody(view, at.id)]
         return ui.col({ w: "full", gap: 16 }, [back(view), ...content])
       })
     },

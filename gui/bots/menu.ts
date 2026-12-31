@@ -4,7 +4,7 @@ import type { BotSummary } from "../../contract/types"
 import { automationsApi } from "../automations/api"
 import type { Bots } from "./client"
 import type { MenuAt, OpenMenu } from "../menu"
-import { overPrompt } from "../native"
+import { confirmDelete, overPrompt } from "../native"
 
 export function createBotMenu(ctx: WindowContext, bots: Bots, settings: (id: string) => void, openMenu: OpenMenu) {
   const I18n = ctx.GetService("I18n")
@@ -23,19 +23,12 @@ export function createBotMenu(ctx: WindowContext, bots: Bots, settings: (id: str
       cancelLabel: I18n.T("common.cancel"),
     }))
     if (!name?.trim() || name.trim() === bot.name) return
-    const answer = await bots.call("update", { id: bot.id, name })
-    if (!answer.ok) return bots.explain(answer.error)
+    await bots.run("update", { id: bot.id, name })
   }
 
   async function remove(bot: BotSummary) {
-    const sure = await overPrompt(() => Dialog.ConfirmAsync({
-      title: I18n.T("bot.delete.title", { name: bot.name }),
-      body: I18n.T("bot.delete.body", { path: shortPath(`${bots.root()}/trash`, bots.home()) }),
-      confirmLabel: I18n.T("common.delete"),
-      cancelLabel: I18n.T("common.cancel"),
-      destructive: true,
-    }))
-    if (!sure) return
+    const body = I18n.T("bot.delete.body", { path: shortPath(`${bots.root()}/trash`, bots.home()) })
+    if (!(await confirmDelete(ctx, I18n.T("bot.delete.title", { name: bot.name }), body))) return
     // Its chats are archived and its tabs closed, so that none is left pointing at nothing.
     const mine = Tabs.List().filter(
       (tab) => tab.sessionId && bots.at(Sessions.Get(tab.sessionId)?.directory)?.id === bot.id,
@@ -46,8 +39,7 @@ export function createBotMenu(ctx: WindowContext, bots: Bots, settings: (id: str
     for (const item of scheduled.filter((item) => item.directory === bot.directory)) {
       if (await automations.remove(item.id)) return bots.explain("unavailable")
     }
-    const answer = await bots.call("remove", { id: bot.id })
-    if (!answer.ok) return bots.explain(answer.error)
+    if (!(await bots.run("remove", { id: bot.id }))) return
     for (const tab of mine) Tabs.Close(tab.id)
     await Commands.Run("home")
   }

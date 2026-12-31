@@ -8,7 +8,7 @@ import type { Extensions } from "./extensions"
 import { shortPath } from "./folder"
 import { muted, tall, title as heading } from "./layout"
 import type { createModelPanel } from "./model"
-import { createTabs } from "./tabs"
+import type { Tabs } from "./tabs"
 import { createText, type Text } from "./text"
 
 /** Those of OpenCode's "Edit project". */
@@ -23,7 +23,7 @@ export function createBotPage(
   bots: Bots,
   extensions: Extensions,
   models: ReturnType<typeof createModelPanel>,
-  top: () => void,
+  tabs: Tabs,
 ) {
   const I18n = ctx.GetService("I18n")
   const Workspace = ctx.GetService("Workspace")
@@ -36,28 +36,12 @@ export function createBotPage(
   let error = ""
   let attempt = 0
 
-  async function update(bot: string, changes: BotChanges) {
-    const answer = await bots.call("update", { ...changes, id: bot })
-    if (!answer.ok) bots.explain(answer.error)
-    return answer.ok
-  }
+  const update = (bot: string, changes: BotChanges) => bots.run("update", { ...changes, id: bot })
   const texts = Object.fromEntries(TEXTS.map((field) => [field, createText(ctx, (bot, text) => update(bot, { [field]: text }))])) as Record<
     Field,
     Text
   >
   const commit = () => TEXTS.forEach((field) => task.spawn(texts[field].commit))
-  const tabs = createTabs(
-    ctx,
-    () => {
-      commit()
-      extensions.enter()
-    },
-    top,
-  )
-  const enter = (bot: string) => {
-    tabs.reset()
-    task.spawn(load, bot)
-  }
 
   async function load(bot: string) {
     if (bot !== id) settings = undefined
@@ -203,5 +187,5 @@ export function createBotPage(
     ]
   }
 
-  return { changed, editors: TEXTS.map((field) => texts[field].editor), enter, load, commit, render, tabs, title, body }
+  return { changed, editors: TEXTS.map((field) => texts[field].editor), load, commit, render, title, body }
 }

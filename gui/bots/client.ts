@@ -171,6 +171,13 @@ export function createBots(ctx: WindowContext) {
 
   const explain = (error: BotError | "unavailable") => Toast.Error(I18n.T(`error.${error}`))
 
+  /** A call with nothing to read in its answer: says why it failed, and whether it went well. */
+  async function run<K extends keyof Methods>(method: K, input: Methods[K]["input"]) {
+    const answer = await call(method, input)
+    if (!answer.ok) explain(answer.error)
+    return answer.ok
+  }
+
   Server.OnEvent("project.").Connect(() => task.spawn(loadProjects))
   Server.OnEvent("rpc.bot-mode.changed").Connect(() => task.spawn(reload))
   Server.Connected.Connect((connected) => connected && task.spawn(reload))
@@ -179,6 +186,7 @@ export function createBots(ctx: WindowContext) {
   return {
     changed: { Connect: changed.Connect, Version: () => `${changed.Version()}:${icons()}` },
     call,
+    run,
     request,
     explain,
     reload,
