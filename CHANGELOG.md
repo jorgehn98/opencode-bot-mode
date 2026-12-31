@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.3.0
 
 - A group's page has General and Extensions, as a bot's.
 - Extensions are in sections by where they come from, folded until opened. A skill of the working folder with the name of another shows once.
