@@ -137,7 +137,7 @@ export function createBots(ctx: WindowContext) {
       const before = project.image
       loadImage(project)
       if (project.image === before) project.image = undefined
-      return project.image === undefined ? "" : "loading"
+      return project.image === undefined ? "" : Images.State(project.image).status
     })
   }
 

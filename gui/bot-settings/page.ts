@@ -277,6 +277,8 @@ export function addSettingsPage(
         if (gone) {
           at = { page: "list" }
           extensions.enter()
+          // The page's own button, which may be drawn already.
+          task.defer(() => changed.Fire())
         }
         if (at.page === "list") {
           const searching = place.searchBox(view, search, I18n.T("settings.search"), I18n.T("common.clear"))
@@ -304,8 +306,8 @@ export function addSettingsPage(
     if (at.page === "bot") task.spawn(botPage.load, at.id)
   })
   App.RouteChanged.Connect((route) => {
-    // Also from one page of Settings to another.
-    extensions.enter()
+    // Also from one page of Settings to another. Not on arriving, which is told late: one may be open by then.
+    if (route.settingsPage !== "bot-mode.bots") extensions.enter()
     // A folder may have moved since the library was last looked at.
     if (route.kind === "settings") {
       if (shown) task.spawn(library.load)
