@@ -1,0 +1,11 @@
+node_modules/
+dist/
+*.tgz
+*.log
+.env*
+.DS_Store
+
+# Material personal y planificación local. Nunca se publica.
+/private/
+/work/
+/worktrees/

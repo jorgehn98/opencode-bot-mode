@@ -1,0 +1,21 @@
+#:schema ../node_modules/@opencode/plugin/gui-experimental/plugin.schema.json
+id = "bot-mode"
+name = "Bots"
+version = "0.1.0"
+contract = "1.22"
+entry = "init.ts"
+description = "Persistent bots, each with its own identity and chat"
+# server-write: rename, archive and delete sessions, and keep their pins and unread marks.
+capabilities = ["server-rpc", "server-write"]
+
+[[stores]]
+name = "mode"
+
+[[stores]]
+name = "folder"
+
+[[stores]]
+name = "folded"
+
+[[stores]]
+name = "pinned-folded"
