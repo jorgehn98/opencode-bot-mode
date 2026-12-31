@@ -46,6 +46,20 @@ The interface follows OpenCode's language, in all the languages OpenCode has. Al
 
 OpenCode asks for two permissions: `server-rpc`, to talk to the plugin's server part, and `server-write`, to rename, archive, delete and mark sessions, and to change the bots' projects and automations. It asks again whenever an update changes the interface.
 
+## Update
+
+There are two ways to get new versions:
+
+**By hand**, if you installed it as above. In OpenCode, go to **Settings > Extensions > Plugins** and press **Check for updates**. If there is a new version, press **Update** next to the plugin. In a terminal, `opencode plugin update opencode-bot-mode` does the same.
+
+**Automatically.** Add `@latest` to the name in `~/.config/opencode/opencode.json`, and OpenCode installs new versions by itself. It looks for them when it starts and once a day:
+
+```json
+{ "plugins": ["opencode-bot-mode@latest"] }
+```
+
+What changes in each version is in the [changelog](CHANGELOG.md).
+
 ## First steps
 
 1. In Home, press **+** next to the list of bots, and give the new bot a name and a description. The other bots read the description to know whom to turn to.
