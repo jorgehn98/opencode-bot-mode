@@ -4,7 +4,6 @@
   "mode.bots": "ບອດ",
   "bot.new": "ບອດໃໝ່",
   "bot.description": "ຄຳອະທິບາຍ",
-  "bot.model": "ຕົວແບບ",
   "bot.settings": "ການຕັ້ງຄ່າບອດ",
   "bot.identity": "ຕົວຕົນ (SOUL.md)",
   "bot.identity.hint": "ບອດແມ່ນໃຜ, ລຳດັບຄວາມສຳຄັນ, ຂອບເຂດ ແລະ ນ້ຳສຽງຂອງມັນ. ມີຜົນຕັ້ງແຕ່ຂໍ້ຄວາມຕໍ່ໄປ.",

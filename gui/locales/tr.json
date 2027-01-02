@@ -4,7 +4,6 @@
   "mode.bots": "Botlar",
   "bot.new": "Yeni bot",
   "bot.description": "Açıklama",
-  "bot.model": "Model",
   "bot.settings": "Bot ayarları",
   "bot.identity": "Kimlik (SOUL.md)",
   "bot.identity.hint": "Botun kim olduğu, öncelikleri, sınırları ve üslubu. Sonraki mesajdan itibaren geçerli olur.",

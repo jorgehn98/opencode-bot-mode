@@ -4,7 +4,6 @@
   "mode.bots": "بوٹس",
   "bot.new": "نیا بوٹ",
   "bot.description": "تفصیل",
-  "bot.model": "ماڈل",
   "bot.settings": "بوٹ کی ترتیبات",
   "bot.identity": "شناخت (SOUL.md)",
   "bot.identity.hint": "بوٹ کون ہے، اس کی ترجیحات، حدود اور لہجہ۔ اگلے پیغام سے لاگو ہوتا ہے۔",

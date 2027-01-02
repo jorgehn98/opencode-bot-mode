@@ -4,7 +4,6 @@
   "mode.bots": "Bots",
   "bot.new": "Ny bot",
   "bot.description": "Beskrivelse",
-  "bot.model": "Model",
   "bot.settings": "Indstillinger for bot",
   "bot.identity": "Identitet (SOUL.md)",
   "bot.identity.hint": "Hvem botten er, dens prioriteter, grænser og tone. Gælder fra næste besked.",

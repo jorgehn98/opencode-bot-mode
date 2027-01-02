@@ -4,7 +4,6 @@
   "mode.bots": "Botlar",
   "bot.new": "Yangi bot",
   "bot.description": "Tavsif",
-  "bot.model": "Model",
   "bot.settings": "Bot sozlamalari",
   "bot.identity": "Shaxsiyat (SOUL.md)",
   "bot.identity.hint": "Bot kimligi, uning ustuvorliklari, chegaralari va ohangi. Keyingi xabardan boshlab amal qiladi.",

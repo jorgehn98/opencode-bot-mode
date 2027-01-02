@@ -4,7 +4,6 @@
   "mode.bots": "Bot",
   "bot.new": "Bot mới",
   "bot.description": "Mô tả",
-  "bot.model": "Mô hình",
   "bot.settings": "Cài đặt bot",
   "bot.identity": "Danh tính (SOUL.md)",
   "bot.identity.hint": "Bot là ai, các ưu tiên, giới hạn và giọng điệu. Áp dụng từ tin nhắn tiếp theo.",

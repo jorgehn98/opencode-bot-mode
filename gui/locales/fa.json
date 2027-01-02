@@ -4,7 +4,6 @@
   "mode.bots": "ربات‌ها",
   "bot.new": "ربات جدید",
   "bot.description": "توضیحات",
-  "bot.model": "مدل",
   "bot.settings": "تنظیمات ربات",
   "bot.identity": "هویت (SOUL.md)",
   "bot.identity.hint": "ربات کیست و اولویت‌ها، محدودیت‌ها و لحنش چیست. از پیام بعدی اعمال می‌شود.",

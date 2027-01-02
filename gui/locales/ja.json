@@ -4,7 +4,6 @@
   "mode.bots": "ボット",
   "bot.new": "新しいボット",
   "bot.description": "説明",
-  "bot.model": "モデル",
   "bot.settings": "ボットの設定",
   "bot.identity": "アイデンティティ（SOUL.md）",
   "bot.identity.hint": "ボットが何者か、優先事項、制限、口調を定めます。次のメッセージから適用されます。",

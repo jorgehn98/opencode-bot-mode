@@ -4,7 +4,6 @@
   "mode.bots": "Boți",
   "bot.new": "Bot nou",
   "bot.description": "Descriere",
-  "bot.model": "Model",
   "bot.settings": "Setările botului",
   "bot.identity": "Identitate (SOUL.md)",
   "bot.identity.hint": "Cine este botul, prioritățile, limitele și tonul lui. Se aplică de la următorul mesaj.",
