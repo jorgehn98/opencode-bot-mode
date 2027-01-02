@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.1
+
+- "Model", in a bot's settings, is OpenCode's own word in every language.
+- Simpler code for who gets each extension. Nothing changes in how it works.
+
 ## 0.3.0
 
 - A group's page has General and Extensions, as a bot's.
