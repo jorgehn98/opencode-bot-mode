@@ -4,7 +4,6 @@
   "mode.bots": "Bottar",
   "bot.new": "Nýggjur bottur",
   "bot.description": "Lýsing",
-  "bot.model": "Fyrimynd",
   "bot.settings": "Innstillingar fyri bottin",
   "bot.identity": "Samleiki (SOUL.md)",
   "bot.identity.hint": "Hvør botturin er, raðfestingar, mørk og tónalag. Galdandi frá næsta boði.",

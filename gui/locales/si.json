@@ -4,7 +4,6 @@
   "mode.bots": "බොට්",
   "bot.new": "නව බොට්",
   "bot.description": "විස්තරය",
-  "bot.model": "ආකෘතිය",
   "bot.settings": "බොට් සැකසීම්",
   "bot.identity": "අනන්‍යතාව (SOUL.md)",
   "bot.identity.hint": "බොට් කවුද, එහි ප්‍රමුඛතා, සීමා සහ ස්වරය. ඊළඟ පණිවිඩයේ සිට අදාළ වේ.",

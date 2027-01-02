@@ -4,7 +4,6 @@
   "mode.bots": "ቦቶች",
   "bot.new": "አዲስ ቦት",
   "bot.description": "መግለጫ",
-  "bot.model": "ሞዴል",
   "bot.settings": "የቦት ቅንጅቶች",
   "bot.identity": "ማንነት (SOUL.md)",
   "bot.identity.hint": "ቦቱ ማን እንደሆነ፣ ቅድሚያ የሚሰጣቸው ነገሮች፣ ገደቦቹ እና የአነጋገር ቃናው። ከቀጣዩ መልእክት ጀምሮ ተግባራዊ ይሆናል።",

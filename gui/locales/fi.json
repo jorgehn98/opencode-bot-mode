@@ -4,7 +4,6 @@
   "mode.bots": "Botit",
   "bot.new": "Uusi botti",
   "bot.description": "Kuvaus",
-  "bot.model": "Malli",
   "bot.settings": "Botin asetukset",
   "bot.identity": "Identiteetti (SOUL.md)",
   "bot.identity.hint": "Kuka botti on sekä sen prioriteetit, rajat ja sävy. Vaikuttaa seuraavasta viestistä alkaen.",

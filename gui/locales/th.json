@@ -4,7 +4,6 @@
   "mode.bots": "บอต",
   "bot.new": "บอตใหม่",
   "bot.description": "คำอธิบาย",
-  "bot.model": "โมเดล",
   "bot.settings": "การตั้งค่าบอต",
   "bot.identity": "ตัวตน (SOUL.md)",
   "bot.identity.hint": "บอตเป็นใคร ลำดับความสำคัญ ขอบเขต และน้ำเสียง มีผลตั้งแต่ข้อความถัดไป",

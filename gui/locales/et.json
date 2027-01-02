@@ -4,7 +4,6 @@
   "mode.bots": "Botid",
   "bot.new": "Uus bot",
   "bot.description": "Kirjeldus",
-  "bot.model": "Mudel",
   "bot.settings": "Boti seaded",
   "bot.identity": "Identiteet (SOUL.md)",
   "bot.identity.hint": "Kes bot on, tema prioriteedid, piirid ja toon. Kehtib alates järgmisest sõnumist.",

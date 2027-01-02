@@ -4,7 +4,6 @@
   "mode.bots": "Botet",
   "bot.new": "Bot i ri",
   "bot.description": "Përshkrimi",
-  "bot.model": "Modeli",
   "bot.settings": "Cilësimet e botit",
   "bot.identity": "Identiteti (SOUL.md)",
   "bot.identity.hint": "Kush është boti, përparësitë, kufijtë dhe toni i tij. Zbatohet nga mesazhi tjetër.",

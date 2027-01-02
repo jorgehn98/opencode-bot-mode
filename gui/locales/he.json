@@ -4,7 +4,6 @@
   "mode.bots": "בוטים",
   "bot.new": "בוט חדש",
   "bot.description": "תיאור",
-  "bot.model": "מודל",
   "bot.settings": "הגדרות הבוט",
   "bot.identity": "זהות (SOUL.md)",
   "bot.identity.hint": "מי הבוט, סדרי העדיפויות שלו, הגבולות והטון. חל החל מההודעה הבאה.",

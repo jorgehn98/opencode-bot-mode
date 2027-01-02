@@ -4,7 +4,6 @@
   "mode.bots": "बॉट्स",
   "bot.new": "नया बॉट",
   "bot.description": "विवरण",
-  "bot.model": "मॉडल",
   "bot.settings": "बॉट सेटिंग्स",
   "bot.identity": "पहचान (SOUL.md)",
   "bot.identity.hint": "बॉट कौन है, उसकी प्राथमिकताएँ, सीमाएँ और लहजा। अगले संदेश से लागू होता है।",

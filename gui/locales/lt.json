@@ -4,7 +4,6 @@
   "mode.bots": "Botai",
   "bot.new": "Naujas botas",
   "bot.description": "Aprašas",
-  "bot.model": "Modelis",
   "bot.settings": "Boto nustatymai",
   "bot.identity": "Tapatybė (SOUL.md)",
   "bot.identity.hint": "Kas yra botas, jo prioritetai, ribos ir tonas. Taikoma nuo kito pranešimo.",

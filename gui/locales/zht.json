@@ -4,7 +4,6 @@
   "mode.bots": "機器人",
   "bot.new": "新增機器人",
   "bot.description": "說明",
-  "bot.model": "模型",
   "bot.settings": "機器人設定",
   "bot.identity": "身分（SOUL.md）",
   "bot.identity.hint": "機器人是誰、其優先事項、界限與語氣。從下一則訊息起套用。",

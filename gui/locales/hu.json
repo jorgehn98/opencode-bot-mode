@@ -4,7 +4,6 @@
   "mode.bots": "Botok",
   "bot.new": "Új bot",
   "bot.description": "Leírás",
-  "bot.model": "Modell",
   "bot.settings": "Bot beállításai",
   "bot.identity": "Identitás (SOUL.md)",
   "bot.identity.hint": "Ki a bot, mik a prioritásai, korlátai és hangneme. A következő üzenettől érvényes.",

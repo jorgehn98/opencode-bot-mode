@@ -4,7 +4,6 @@
   "mode.bots": "Bots",
   "bot.new": "Nieuwe bot",
   "bot.description": "Beschrijving",
-  "bot.model": "Model",
   "bot.settings": "Botinstellingen",
   "bot.identity": "Identiteit (SOUL.md)",
   "bot.identity.hint": "Wie de bot is, met zijn prioriteiten, grenzen en toon. Geldt vanaf het volgende bericht.",
