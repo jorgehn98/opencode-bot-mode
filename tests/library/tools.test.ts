@@ -86,3 +86,30 @@ test("turning a thing off for a bot takes out what it inherits, one after anothe
   assign(root(), "skills", skill("common"), { add: { bots: [design] } })
   expect(receives(design)).toEqual(["common"])
 })
+
+test("what a bot's file says after taking out and giving back, its own and what it inherits", () => {
+  const { sales } = team()
+  const saved = () => {
+    const { tools, without } = readBot(root(), sales).file!
+    return { tools, without }
+  }
+  const [a, b] = [skill("a"), skill("b")]
+  assign(root(), "skills", a, { add: { bots: [sales] } })
+  expect(saved()).toEqual({ tools: { skills: [a] }, without: undefined })
+  // Shared by all later: taken out, its own stays for when it is no longer shared.
+  assign(root(), "skills", a, { add: { common: true } })
+  assign(root(), "skills", a, { remove: { bots: [sales] } })
+  expect(saved()).toEqual({ tools: { skills: [a] }, without: { skills: [a] } })
+  expect(receives(sales)).toEqual([])
+  assign(root(), "skills", a, { remove: { common: true } })
+  expect(receives(sales)).toEqual(["a"])
+  // Its own is only taken off, and the mark goes with it.
+  assign(root(), "skills", a, { remove: { bots: [sales] } })
+  expect(saved()).toEqual({ tools: undefined, without: undefined })
+  // Giving back what it inherits adds nothing of its own.
+  assign(root(), "skills", b, { add: { common: true }, remove: { bots: [sales] } })
+  expect(saved()).toEqual({ tools: undefined, without: { skills: [b] } })
+  assign(root(), "skills", b, { add: { bots: [sales] } })
+  expect(saved()).toEqual({ tools: undefined, without: undefined })
+  expect(receives(sales)).toEqual(["b"])
+})

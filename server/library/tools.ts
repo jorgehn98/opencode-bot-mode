@@ -1,7 +1,7 @@
 // Who gets which skill, connector and plugin. Each bot, group and the common settings name them: a skill
 // by its folder, a connector by its name, a plugin by its folder or package.
 import { basename } from "node:path"
-import { chosen, kept } from "../../gui/library/effective"
+import { kept } from "../../gui/library/effective"
 import type { Holders, ToolKind, Tools } from "../../contract/types"
 import { patchCommon, readCommon } from "../bots/common"
 import { botDirectory, listBots, patchBot, readBot } from "../bots/store"
@@ -100,8 +100,14 @@ export function assign(root: string, kind: ToolKind, name: string, { add = {}, r
   for (const { id, file } of botFiles(root)) {
     const on = add.bots?.includes(id) ?? false
     if (!on && !remove.bots?.includes(id)) continue
-    // Over the three levels as they are now: what a bot inherits is taken out of it, or given back.
-    const { own, without } = chosen(levelsOf(root, file), kind, name, on)
-    patchBot(root, id, (current) => ({ ...current, tools: tidy(own!), without: tidy(without!) }))
+    // Over the three levels as they are now. What a bot inherits is only taken out of it or given back: what it had
+    // of its own stays for when it is no longer inherited.
+    const { common, group, own, without } = levelsOf(root, file)
+    const inherited = [common, group].some((tools) => tools[kind]?.includes(name))
+    patchBot(root, id, (current) => ({
+      ...current,
+      tools: inherited ? tidy(own) : set(own, kind, name, on),
+      without: set(without, kind, name, inherited && !on),
+    }))
   }
 }

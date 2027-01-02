@@ -32,17 +32,3 @@ export function kept(levels: ToolLevels): Required<Tools> {
   const ids = (list: Received[]) => list.filter((item) => !item.removed).map((item) => item.id)
   return { skills: ids(all.skills), connectors: ids(all.connectors), plugins: ids(all.plugins) }
 }
-
-/** A bot's own lists after taking something or giving it back. What is inherited is only taken out or
- * given back: what the bot had assigned stays for when it is no longer inherited. */
-export function chosen(levels: ToolLevels, kind: keyof Tools, id: string, give: boolean): Required<Pick<ToolLevels, "own" | "without">> {
-  const inherited = !!(levels.common?.[kind]?.includes(id) || levels.group?.[kind]?.includes(id))
-  const set = (tools: Tools | undefined, on: boolean): Tools => ({
-    ...tools,
-    [kind]: [...(tools?.[kind] ?? []).filter((other) => other !== id), ...(on ? [id] : [])],
-  })
-  return {
-    own: inherited ? { ...levels.own } : set(levels.own, give),
-    without: set(levels.without, !give && inherited),
-  }
-}

@@ -1,6 +1,6 @@
 {
   "name": "opencode-bot-mode",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Persistent bots for OpenCode Desktop, each with its own identity, tools, memory and sessions.",
   "license": "MIT",
   "type": "module",
