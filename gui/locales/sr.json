@@ -4,7 +4,6 @@
   "mode.bots": "Ботови",
   "bot.new": "Нови бот",
   "bot.description": "Опис",
-  "bot.model": "Модел",
   "bot.settings": "Подешавања бота",
   "bot.identity": "Идентитет (SOUL.md)",
   "bot.identity.hint": "Ко је бот, његови приоритети, ограничења и тон. Примењује се од следеће поруке.",

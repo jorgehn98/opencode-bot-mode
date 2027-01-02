@@ -158,7 +158,7 @@ export function createBotPage(
         I18n.T(gone ? "group.gone" : "bot.group.hint"),
         groupSelect(view, I18n, bots, value.group, (group) => task.spawn(update, bot.id, { group: group ?? null })),
       ),
-      model("model", I18n.T("bot.model"), shown ? models.name(shown) : "", () =>
+      model("model", I18n.T("model.tooltip.model"), shown ? models.name(shown) : "", () =>
         models.open("model-button", { value: shown, choose: (model) => task.spawn(update, bot.id, { model }) }),
       ),
       file("identity", 120),

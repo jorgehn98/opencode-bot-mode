@@ -4,7 +4,6 @@
   "mode.bots": "বট",
   "bot.new": "নতুন বট",
   "bot.description": "বিবরণ",
-  "bot.model": "মডেল",
   "bot.settings": "বটের সেটিংস",
   "bot.identity": "পরিচয় (SOUL.md)",
   "bot.identity.hint": "বটটি কে, তার অগ্রাধিকার, সীমা ও কথার ভঙ্গি। পরবর্তী বার্তা থেকে কার্যকর হয়।",

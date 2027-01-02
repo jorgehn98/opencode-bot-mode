@@ -4,7 +4,6 @@
   "mode.bots": "Boty",
   "bot.new": "Nowy bot",
   "bot.description": "Opis",
-  "bot.model": "Model",
   "bot.settings": "Ustawienia bota",
   "bot.identity": "Tożsamość (SOUL.md)",
   "bot.identity.hint": "Kim jest bot, jakie ma priorytety, granice i ton. Obowiązuje od następnej wiadomości.",

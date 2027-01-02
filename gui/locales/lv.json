@@ -4,7 +4,6 @@
   "mode.bots": "Boti",
   "bot.new": "Jauns bots",
   "bot.description": "Apraksts",
-  "bot.model": "Modelis",
   "bot.settings": "Bota iestatījumi",
   "bot.identity": "Identitāte (SOUL.md)",
   "bot.identity.hint": "Kas ir bots, tā prioritātes, robežas un tonis. Stājas spēkā no nākamā ziņojuma.",

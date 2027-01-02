@@ -4,7 +4,6 @@
   "mode.bots": "Bottar",
   "bot.new": "Nýr botti",
   "bot.description": "Lýsing",
-  "bot.model": "Líkan",
   "bot.settings": "Stillingar botta",
   "bot.identity": "Auðkenni (SOUL.md)",
   "bot.identity.hint": "Hver bottinn er, forgangsröð hans, mörk og tónn. Gildir frá næstu skilaboðum.",

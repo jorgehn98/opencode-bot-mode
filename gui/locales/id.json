@@ -4,7 +4,6 @@
   "mode.bots": "Bot",
   "bot.new": "Bot baru",
   "bot.description": "Deskripsi",
-  "bot.model": "Model",
   "bot.settings": "Pengaturan bot",
   "bot.identity": "Identitas (SOUL.md)",
   "bot.identity.hint": "Siapa bot ini, prioritas, batasan, dan nada bicaranya. Berlaku mulai pesan berikutnya.",

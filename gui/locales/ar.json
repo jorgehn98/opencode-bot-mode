@@ -4,7 +4,6 @@
   "mode.bots": "البوتات",
   "bot.new": "بوت جديد",
   "bot.description": "الوصف",
-  "bot.model": "النموذج",
   "bot.settings": "إعدادات البوت",
   "bot.identity": "الهوية (SOUL.md)",
   "bot.identity.hint": "من هو البوت وأولوياته وحدوده ونبرته. يُطبَّق اعتبارًا من الرسالة التالية.",

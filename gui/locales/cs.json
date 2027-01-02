@@ -4,7 +4,6 @@
   "mode.bots": "Boti",
   "bot.new": "Nový bot",
   "bot.description": "Popis",
-  "bot.model": "Model",
   "bot.settings": "Nastavení bota",
   "bot.identity": "Identita (SOUL.md)",
   "bot.identity.hint": "Kdo bot je, jeho priority, hranice a tón. Platí od další zprávy.",

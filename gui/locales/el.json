@@ -4,7 +4,6 @@
   "mode.bots": "Bots",
   "bot.new": "Νέο bot",
   "bot.description": "Περιγραφή",
-  "bot.model": "Μοντέλο",
   "bot.settings": "Ρυθμίσεις bot",
   "bot.identity": "Ταυτότητα (SOUL.md)",
   "bot.identity.hint": "Ποιο είναι το bot, οι προτεραιότητες, τα όρια και ο τόνος του. Ισχύει από το επόμενο μήνυμα.",

@@ -4,7 +4,6 @@
   "mode.bots": "봇",
   "bot.new": "새 봇",
   "bot.description": "설명",
-  "bot.model": "모델",
   "bot.settings": "봇 설정",
   "bot.identity": "정체성 (SOUL.md)",
   "bot.identity.hint": "봇이 누구인지, 우선순위, 한계, 말투를 적습니다. 다음 메시지부터 적용됩니다.",

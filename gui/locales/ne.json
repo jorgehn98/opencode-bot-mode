@@ -4,7 +4,6 @@
   "mode.bots": "बोटहरू",
   "bot.new": "नयाँ बोट",
   "bot.description": "विवरण",
-  "bot.model": "मोडेल",
   "bot.settings": "बोटका सेटिङहरू",
   "bot.identity": "पहिचान (SOUL.md)",
   "bot.identity.hint": "बोट को हो, यसका प्राथमिकता, सीमा र बोल्ने शैली। अर्को सन्देशदेखि लागू हुन्छ।",

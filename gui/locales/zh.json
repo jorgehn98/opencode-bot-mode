@@ -4,7 +4,6 @@
   "mode.bots": "机器人",
   "bot.new": "新建机器人",
   "bot.description": "描述",
-  "bot.model": "模型",
   "bot.settings": "机器人设置",
   "bot.identity": "身份（SOUL.md）",
   "bot.identity.hint": "机器人是谁，以及它的优先事项、限制和语气。从下一条消息起生效。",
